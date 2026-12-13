@@ -1,12 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { format as formatSql } from 'sql-formatter';
+import { SeoRouteData } from './app.routes';
+import { SeoService } from './seo.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterOutlet],
   template: `
     <div class="container">
       <header>
@@ -15,11 +20,16 @@ import { format as formatSql } from 'sql-formatter';
           <span class="badge">100% Client-Side • Privacy First</span>
         </div>
         <nav>
+          <a href="/json-formatter">JSON Formatter</a>
+          <a href="/sql-formatter">SQL Formatter</a>
+          <a href="/json-to-csharp">JSON to C#</a>
           <a href="https://bivzy.com">Bivzy Home</a>
           <a href="https://invoice.bivzy.com">Invoice</a>
           <a href="https://hooks.bivzy.com">Hooks</a>
         </nav>
       </header>
+
+      <h1 class="page-title">{{ pageHeading }}</h1>
 
       <div class="toolbar">
         <div class="mode-switch">
@@ -75,6 +85,28 @@ import { format as formatSql } from 'sql-formatter';
             spellcheck="false"></textarea>
         </div>
       </div>
+
+      <section class="seo-content" aria-labelledby="seo-content-title">
+        <h2 id="seo-content-title">Free Online JSON Formatter and SQL Formatter</h2>
+        <p>Bivzy Format is a free developer tool that helps format, beautify and minify JSON and SQL code instantly in your browser. Convert JSON to C# classes, clean up SQL scripts, and improve code readability without uploading any data.</p>
+
+        <h3>Features</h3>
+        <ul>
+          <li>JSON Formatter</li>
+          <li>JSON Beautifier</li>
+          <li>JSON Minifier</li>
+          <li>SQL Formatter</li>
+          <li>SQL Beautifier</li>
+          <li>JSON to C# Converter</li>
+          <li>Privacy-first processing</li>
+          <li>100% client-side execution</li>
+          <li>Fast and responsive UI</li>
+        </ul>
+
+        <h3>Why Use Bivzy Format?</h3>
+        <p>All processing happens directly in your browser. Your code is never uploaded to any server, making it ideal for formatting sensitive JSON and SQL data securely.</p>
+      </section>
+      <router-outlet></router-outlet>
     </div>
   `,
   styles: [`
@@ -86,6 +118,7 @@ import { format as formatSql } from 'sql-formatter';
     .badge { font-size: 0.75rem; background: #1a1a1a; border: 1px solid #333; color: #aaa; padding: 4px 10px; border-radius: 20px; }
     nav a { color: #ccc; text-decoration: none; margin-left: 18px; font-size: 0.9rem; }
     nav a:hover { color: #ff9800; }
+    .page-title { color: #f5f5f5; font-size: 1.8rem; line-height: 1.3; margin: 24px 0; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; flex-wrap: wrap; gap: 12px; }
     .mode-switch button { background: #141414; color: #aaa; border: 1px solid #333; padding: 8px 18px; cursor: pointer; font-weight: 600; }
     .mode-switch button:first-child { border-radius: 6px 0 0 6px; }
@@ -104,6 +137,11 @@ import { format as formatSql } from 'sql-formatter';
     .error-banner { background: #2b1111; border: 1px solid #ff4d4d; color: #ff9999; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-family: monospace; }
     .status-banner { background: #102414; border: 1px solid #3a7a43; color: #9edaa5; padding: 10px 16px; border-radius: 6px; margin-bottom: 16px; }
     .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .seo-content { margin-top: 40px; padding-top: 24px; border-top: 1px solid #222; color: #ccc; line-height: 1.7; }
+    .seo-content h2, .seo-content h3 { color: #f5f5f5; }
+    .seo-content h2 { font-size: 1.5rem; }
+    .seo-content h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .seo-content ul { padding-left: 24px; }
     @media (max-width: 768px) {
       .container { padding: 0 12px 24px; }
       header { align-items: flex-start; }
@@ -124,7 +162,12 @@ import { format as formatSql } from 'sql-formatter';
     textarea:focus { outline: none; border-color: #ff9800; }
   `]
 })
-export class App {
+export class App implements OnInit {
+  private readonly router = inject(Router);
+  private readonly seoService = inject(SeoService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  pageHeading = 'Free Online JSON Formatter, SQL Formatter and JSON to C# Converter';
   mode: 'json' | 'sql' | 'csharp' = 'json';
   inputText = '';
   outputText = '';
@@ -133,6 +176,26 @@ export class App {
   copyText = 'Copy Output';
   useJsonPropertyName = true;
   private csharpClassNames = new Set<string>();
+
+  ngOnInit(): void {
+    this.updateRouteState();
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => this.updateRouteState());
+  }
+
+  private updateRouteState(): void {
+    const data = this.router.routerState.snapshot.root.firstChild?.data as SeoRouteData | undefined;
+    if (!data) return;
+
+    this.pageHeading = data.h1;
+    this.mode = data.mode;
+    const path = this.router.url.split('?')[0].replace(/^\/|\/$/g, '');
+    this.seoService.update(data, path);
+  }
 
   setMode(selected: 'json' | 'sql' | 'csharp') {
     this.mode = selected;

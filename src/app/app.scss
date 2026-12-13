@@ -402,6 +402,12 @@ a {
   box-shadow: 0 5px 16px rgba(255, 152, 0, 0.16);
 }
 
+.btn-primary.is-loading,
+.btn-primary.is-loading:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
 .btn-primary:hover:not(:disabled) {
   background: #ffad2e;
   box-shadow: 0 7px 22px rgba(255, 152, 0, 0.25);

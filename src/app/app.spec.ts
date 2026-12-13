@@ -1,12 +1,14 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideZonelessChangeDetection()]
+      providers: [provideZonelessChangeDetection(), provideRouter(routes)]
     }).compileComponents();
   });
 
@@ -39,6 +41,22 @@ describe('App', () => {
     csharpFixture.detectChanges();
     const csharpEditor = csharpFixture.nativeElement.querySelector('#input-editor') as HTMLTextAreaElement;
     expect(csharpEditor.placeholder).toBe('Paste JSON to generate C# classes...');
+  });
+
+  it('should apply route-specific content and SEO metadata', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/sql-formatter');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toBe('Free Online SQL Formatter and SQL Beautifier');
+    expect(compiled.querySelector('#input-editor')?.getAttribute('placeholder')).toBe('Paste your SQL query here...');
+    expect(document.title).toBe('Free Online SQL Formatter & Beautifier | Bivzy Format');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/sql-formatter');
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Format and beautify SQL');
   });
 
   it('should beautify JSON', () => {

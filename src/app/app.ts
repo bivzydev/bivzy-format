@@ -16,8 +16,8 @@ import { format as formatSql } from 'sql-formatter';
         </div>
         <nav>
           <a href="https://bivzy.com">Bivzy Home</a>
-          <a href="https://bivzy.com">Invoice</a>
-          <a href="https://bivzy.com">Hooks</a>
+          <a href="https://invoice.bivzy.com">Invoice</a>
+          <a href="https://hooks.bivzy.com">Hooks</a>
         </nav>
       </header>
 

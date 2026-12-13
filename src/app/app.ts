@@ -4,8 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { format as formatSql } from 'sql-formatter';
-import { SeoRouteData } from './app.routes';
+import { SEO_PAGES, SeoRouteData } from './app.routes';
 import { SeoService } from './seo.service';
 
 @Component({
@@ -19,7 +18,7 @@ import { SeoService } from './seo.service';
           <span class="logo">Bivzy Format</span>
           <span class="badge">100% Client-Side • Privacy First</span>
         </div>
-        <nav>
+        <nav aria-label="Primary navigation">
           <a href="/json-formatter">JSON Formatter</a>
           <a href="/sql-formatter">SQL Formatter</a>
           <a href="/json-to-csharp">JSON to C#</a>
@@ -29,83 +28,141 @@ import { SeoService } from './seo.service';
         </nav>
       </header>
 
-      <h1 class="page-title">{{ pageHeading }}</h1>
+      <main>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li *ngIf="seoData.page !== 'home'" aria-current="page">{{ seoData.breadcrumbLabel }}</li>
+          </ol>
+        </nav>
 
-      <div class="toolbar">
-        <div class="mode-switch">
-          <button type="button" [attr.aria-pressed]="mode === 'json'" [class.active]="mode === 'json'" (click)="setMode('json')">JSON</button>
-          <button type="button" [attr.aria-pressed]="mode === 'sql'" [class.active]="mode === 'sql'" (click)="setMode('sql')">SQL</button>
-          <button type="button" [attr.aria-pressed]="mode === 'csharp'" [class.active]="mode === 'csharp'" (click)="setMode('csharp')">JSON &rarr; C#</button>
-        </div>
+        <h1 class="page-title">{{ seoData.h1 }}</h1>
 
-        <div class="actions">
-          <ng-container *ngIf="mode !== 'csharp'">
-            <button type="button" class="btn-primary" (click)="beautify()">Format / Beautify</button>
-            <button type="button" class="btn-secondary" (click)="minify()">Minify</button>
+        <section class="formatter" aria-label="Online code formatter">
+          <div class="toolbar">
+            <div class="mode-switch">
+              <button type="button" [attr.aria-pressed]="mode === 'json'" [class.active]="mode === 'json'" (click)="setMode('json')">JSON</button>
+              <button type="button" [attr.aria-pressed]="mode === 'sql'" [class.active]="mode === 'sql'" (click)="setMode('sql')">SQL</button>
+              <button type="button" [attr.aria-pressed]="mode === 'csharp'" [class.active]="mode === 'csharp'" (click)="setMode('csharp')">JSON &rarr; C#</button>
+            </div>
+
+            <div class="actions">
+              <ng-container *ngIf="mode !== 'csharp'">
+                <button type="button" class="btn-primary" (click)="beautify()">Format / Beautify</button>
+                <button type="button" class="btn-secondary" (click)="minify()">Minify</button>
+              </ng-container>
+
+              <ng-container *ngIf="mode === 'csharp'">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="useJsonPropertyName" (change)="convertToCSharp()">
+                  Add [JsonPropertyName]
+                </label>
+                <button type="button" class="btn-primary" (click)="convertToCSharp()">Generate C# Classes</button>
+              </ng-container>
+
+              <button type="button" class="btn-secondary" (click)="copyOutput()" [disabled]="!outputText">{{ copyText }}</button>
+              <button type="button" class="btn-secondary" (click)="downloadOutput()" [disabled]="!outputText">Download</button>
+              <button type="button" class="btn-danger" (click)="clearAll()" [disabled]="!inputText && !outputText">Clear</button>
+            </div>
+          </div>
+
+          <div *ngIf="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+          <div *ngIf="statusMessage" class="status-banner" role="status">{{ statusMessage }}</div>
+
+          <div class="editor-grid">
+            <div class="pane">
+              <label for="input-editor">{{ mode === 'csharp' ? 'Input (JSON)' : 'Input (' + mode.toUpperCase() + ')' }}</label>
+              <textarea
+                id="input-editor"
+                [(ngModel)]="inputText"
+                (ngModelChange)="onInputChange($event)"
+                [placeholder]="mode === 'csharp'
+                  ? 'Paste JSON to generate C# classes...'
+                  : mode === 'sql'
+                    ? 'Paste your SQL query here...'
+                    : 'Paste your JSON here...'"
+                spellcheck="false"></textarea>
+            </div>
+
+            <div class="pane">
+              <label for="output-editor">{{ mode === 'csharp' ? 'Generated C# Classes (.NET)' : 'Formatted Output' }}</label>
+              <textarea
+                id="output-editor"
+                [value]="outputText"
+                readonly
+                [placeholder]="mode === 'csharp' ? 'Generated C# classes will appear here...' : mode === 'sql' ? 'Formatted SQL will appear here...' : 'Formatted JSON will appear here...'"
+                spellcheck="false"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <article class="seo-content">
+          <p>{{ seoData.introduction }}</p>
+
+          <ng-container *ngIf="seoData.features as features">
+            <section aria-labelledby="features-heading">
+              <h2 id="features-heading">Features</h2>
+              <ul>
+                <li *ngFor="let feature of features">{{ feature }}</li>
+              </ul>
+            </section>
+            <section aria-labelledby="why-bivzy-heading">
+              <h2 id="why-bivzy-heading">Why Use Bivzy Format?</h2>
+              <p>{{ seoData.whyText }}</p>
+            </section>
           </ng-container>
 
-          <ng-container *ngIf="mode === 'csharp'">
-            <label class="checkbox-label">
-              <input type="checkbox" [(ngModel)]="useJsonPropertyName" (change)="convertToCSharp()">
-              Add [JsonPropertyName]
-            </label>
-            <button type="button" class="btn-primary" (click)="convertToCSharp()">Generate C# Classes</button>
+          <ng-container *ngIf="seoData.benefits as benefits">
+            <section aria-labelledby="benefits-heading">
+              <h2 id="benefits-heading">{{ seoData.benefitsHeading }}</h2>
+              <ul>
+                <li *ngFor="let benefit of benefits">{{ benefit }}</li>
+              </ul>
+            </section>
           </ng-container>
 
-          <button type="button" class="btn-secondary" (click)="copyOutput()" [disabled]="!outputText">{{ copyText }}</button>
-          <button type="button" class="btn-danger" (click)="clearAll()" [disabled]="!inputText && !outputText">Clear</button>
-        </div>
-      </div>
+          <section *ngIf="seoData.supportedItems as supportedItems" aria-labelledby="supported-heading">
+            <h2 id="supported-heading">Supported SQL Statements</h2>
+            <ul>
+              <li *ngFor="let item of supportedItems">{{ item }}</li>
+            </ul>
+          </section>
 
-      <div *ngIf="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
-      <div *ngIf="statusMessage" class="status-banner" role="status">{{ statusMessage }}</div>
+          <section *ngIf="seoData.steps as steps" aria-labelledby="steps-heading">
+            <h2 id="steps-heading">{{ seoData.stepsHeading }}</h2>
+            <ol>
+              <li *ngFor="let step of steps">{{ step }}</li>
+            </ol>
+          </section>
 
-      <div class="editor-grid">
-        <div class="pane">
-          <label for="input-editor">{{ mode === 'csharp' ? 'Input (JSON)' : 'Input (' + mode.toUpperCase() + ')' }}</label>
-          <textarea
-            id="input-editor"
-            [(ngModel)]="inputText"
-            (ngModelChange)="onInputChange($event)"
-            [placeholder]="mode === 'csharp'
-              ? 'Paste JSON to generate C# classes...'
-              : mode === 'sql'
-                ? 'Paste your SQL query here...'
-                : 'Paste your JSON here...'"
-            spellcheck="false"></textarea>
-        </div>
+          <section *ngIf="seoData.faqs as faqs" class="faq-section" aria-labelledby="faq-heading">
+            <h2 id="faq-heading">Frequently Asked Questions</h2>
+            <div *ngFor="let faq of faqs" class="faq-item">
+              <h3>{{ faq.question }}</h3>
+              <p>{{ faq.answer }}</p>
+            </div>
+          </section>
+        </article>
 
-        <div class="pane">
-          <label for="output-editor">{{ mode === 'csharp' ? 'Generated C# Classes (.NET)' : 'Formatted Output' }}</label>
-          <textarea
-            id="output-editor"
-            [value]="outputText"
-            readonly
-            [placeholder]="mode === 'csharp' ? 'Generated C# classes will appear here...' : mode === 'sql' ? 'Formatted SQL will appear here...' : 'Formatted JSON will appear here...'"
-            spellcheck="false"></textarea>
-        </div>
-      </div>
+        <section class="related-tools" aria-labelledby="related-tools-heading">
+          <h2 id="related-tools-heading">Related Tools</h2>
+          <ul>
+            <li><a href="/json-formatter">Free JSON Formatter and Beautifier</a></li>
+            <li><a href="/sql-formatter">Free SQL Formatter and Beautifier</a></li>
+            <li><a href="/json-to-csharp">JSON to C# Class Converter</a></li>
+          </ul>
+        </section>
+      </main>
 
-      <section class="seo-content" aria-labelledby="seo-content-title">
-        <h2 id="seo-content-title">Free Online JSON Formatter and SQL Formatter</h2>
-        <p>Bivzy Format is a free developer tool that helps format, beautify and minify JSON and SQL code instantly in your browser. Convert JSON to C# classes, clean up SQL scripts, and improve code readability without uploading any data.</p>
-
-        <h3>Features</h3>
-        <ul>
-          <li>JSON Formatter</li>
-          <li>JSON Beautifier</li>
-          <li>JSON Minifier</li>
-          <li>SQL Formatter</li>
-          <li>SQL Beautifier</li>
-          <li>JSON to C# Converter</li>
-          <li>Privacy-first processing</li>
-          <li>100% client-side execution</li>
-          <li>Fast and responsive UI</li>
-        </ul>
-
-        <h3>Why Use Bivzy Format?</h3>
-        <p>All processing happens directly in your browser. Your code is never uploaded to any server, making it ideal for formatting sensitive JSON and SQL data securely.</p>
-      </section>
+      <footer>
+        <p>Bivzy Format - free, private, browser-based developer tools.</p>
+        <nav aria-label="Formatter pages">
+          <a href="/">Home</a>
+          <a href="/json-formatter">JSON Formatter</a>
+          <a href="/sql-formatter">SQL Formatter</a>
+          <a href="/json-to-csharp">JSON to C# Converter</a>
+        </nav>
+      </footer>
       <router-outlet></router-outlet>
     </div>
   `,
@@ -118,7 +175,11 @@ import { SeoService } from './seo.service';
     .badge { font-size: 0.75rem; background: #1a1a1a; border: 1px solid #333; color: #aaa; padding: 4px 10px; border-radius: 20px; }
     nav a { color: #ccc; text-decoration: none; margin-left: 18px; font-size: 0.9rem; }
     nav a:hover { color: #ff9800; }
-    .page-title { color: #f5f5f5; font-size: 1.8rem; line-height: 1.3; margin: 24px 0; }
+    main { display: block; }
+    .breadcrumbs ol { display: flex; gap: 8px; list-style: none; padding: 0; margin: 18px 0 0; color: #aaa; font-size: 0.85rem; }
+    .breadcrumbs li + li::before { content: "/"; margin-right: 8px; color: #666; }
+    .breadcrumbs a, footer a, .related-tools a { color: #ffb74d; }
+    .page-title { color: #f5f5f5; font-size: 1.8rem; line-height: 1.3; margin: 16px 0 24px; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; flex-wrap: wrap; gap: 12px; }
     .mode-switch button { background: #141414; color: #aaa; border: 1px solid #333; padding: 8px 18px; cursor: pointer; font-weight: 600; }
     .mode-switch button:first-child { border-radius: 6px 0 0 6px; }
@@ -137,11 +198,14 @@ import { SeoService } from './seo.service';
     .error-banner { background: #2b1111; border: 1px solid #ff4d4d; color: #ff9999; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-family: monospace; }
     .status-banner { background: #102414; border: 1px solid #3a7a43; color: #9edaa5; padding: 10px 16px; border-radius: 6px; margin-bottom: 16px; }
     .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .seo-content { margin-top: 40px; padding-top: 24px; border-top: 1px solid #222; color: #ccc; line-height: 1.7; }
-    .seo-content h2, .seo-content h3 { color: #f5f5f5; }
-    .seo-content h2 { font-size: 1.5rem; }
-    .seo-content h3 { font-size: 1.15rem; margin-bottom: 8px; }
-    .seo-content ul { padding-left: 24px; }
+    .seo-content, .related-tools { margin-top: 40px; padding-top: 24px; border-top: 1px solid #222; color: #ccc; line-height: 1.7; }
+    .seo-content h2, .related-tools h2 { color: #f5f5f5; font-size: 1.5rem; }
+    .seo-content ul, .seo-content ol, .related-tools ul { padding-left: 24px; }
+    .faq-item { margin: 16px 0; }
+    .faq-item h3 { color: #f5f5f5; font-size: 1.05rem; margin-bottom: 4px; }
+    footer { border-top: 1px solid #222; margin-top: 40px; padding: 20px 0; color: #aaa; font-size: 0.9rem; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    footer nav a { margin-left: 0; }
     @media (max-width: 768px) {
       .container { padding: 0 12px 24px; }
       header { align-items: flex-start; }
@@ -167,7 +231,7 @@ export class App implements OnInit {
   private readonly seoService = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
 
-  pageHeading = 'Free Online JSON Formatter, SQL Formatter and JSON to C# Converter';
+  seoData = SEO_PAGES.home;
   mode: 'json' | 'sql' | 'csharp' = 'json';
   inputText = '';
   outputText = '';
@@ -191,7 +255,7 @@ export class App implements OnInit {
     const data = this.router.routerState.snapshot.root.firstChild?.data as SeoRouteData | undefined;
     if (!data) return;
 
-    this.pageHeading = data.h1;
+    this.seoData = data;
     this.mode = data.mode;
     const path = this.router.url.split('?')[0].replace(/^\/|\/$/g, '');
     this.seoService.update(data, path);
@@ -213,7 +277,7 @@ export class App implements OnInit {
     this.copyText = 'Copy Output';
   }
 
-  beautify() {
+  async beautify() {
     this.errorMessage = '';
     this.statusMessage = '';
     if (!this.inputText.trim()) return;
@@ -221,6 +285,7 @@ export class App implements OnInit {
       if (this.mode === 'json') {
         this.outputText = JSON.stringify(JSON.parse(this.inputText), null, 2);
       } else if (this.mode === 'sql') {
+        const { format: formatSql } = await import('sql-formatter');
         const formatted = formatSql(this.inputText, { language: 'tsql' });
         this.outputText = formatted.trim() ? formatted : this.inputText.trim();
       }
@@ -465,6 +530,30 @@ export class App implements OnInit {
       this.statusMessage = 'Output copied to clipboard.';
     } catch {
       this.errorMessage = 'Could not copy the output. Select the output text and copy it manually.';
+    }
+  }
+
+  downloadOutput(): void {
+    if (!this.outputText) return;
+
+    const objectUrl = URL.createObjectURL(new Blob([this.outputText], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = this.mode === 'csharp'
+      ? 'generated.cs'
+      : this.mode === 'sql'
+        ? 'formatted.sql'
+        : 'formatted.json';
+    document.body.appendChild(link);
+    try {
+      link.click();
+      this.statusMessage = 'Output downloaded.';
+      this.errorMessage = '';
+    } catch {
+      this.errorMessage = 'Could not download the output. Copy the output text instead.';
+    } finally {
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
     }
   }
 

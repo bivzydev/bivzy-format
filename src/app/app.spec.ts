@@ -52,9 +52,9 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toBe('Free Online SQL Formatter and SQL Beautifier');
+    expect(compiled.querySelector('h1')?.textContent).toBe('SQL Formatter and Beautifier Online');
     expect(compiled.querySelector('#input-editor')?.getAttribute('placeholder')).toBe('Paste your SQL query here...');
-    expect(document.title).toBe('Free Online SQL Formatter & Beautifier | Bivzy Format');
+    expect(document.title).toBe('Free SQL Formatter & Beautifier Online | Bivzy Format');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/sql-formatter');
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Format and beautify SQL');
   });
@@ -69,12 +69,12 @@ describe('App', () => {
     expect(app.errorMessage).toBe('');
   });
 
-  it('should switch to SQL and beautify pasted SQL', () => {
+  it('should switch to SQL and beautify pasted SQL', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     app.setMode('sql');
     app.onInputChange('SELECT Id,Name FROM Users');
-    app.beautify();
+    await app.beautify();
     expect(app.outputText).toContain('SELECT');
     expect(app.outputText).toContain('FROM');
     expect(app.errorMessage).toBe('');
@@ -88,6 +88,28 @@ describe('App', () => {
     app.onInputChange('SELECT 1');
     expect(app.outputText).toBe('');
     expect(app.errorMessage).toBe('');
+  });
+
+  it('should download the output with a mode-specific file name', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.mode = 'csharp';
+    app.outputText = 'public class RootObject {}';
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:test');
+    spyOn(URL, 'revokeObjectURL');
+    const clickSpy = spyOn(HTMLAnchorElement.prototype, 'click');
+    const appendSpy = spyOn(document.body, 'appendChild').and.callThrough();
+
+    app.downloadOutput();
+
+    expect(clickSpy).toHaveBeenCalled();
+    const downloadedLink = appendSpy.calls.mostRecent().args[0];
+    expect(downloadedLink instanceof HTMLAnchorElement).toBeTrue();
+    if (downloadedLink instanceof HTMLAnchorElement) {
+      expect(downloadedLink.download).toBe('generated.cs');
+    }
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+    expect(app.statusMessage).toBe('Output downloaded.');
   });
 
   it('should merge objects in arrays for C# generation', () => {

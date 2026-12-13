@@ -9,52 +9,147 @@ import { Routes } from '@angular/router';
 })
 export class SeoRouteMarker {}
 
+export interface SeoFaq {
+  question: string;
+  answer: string;
+}
+
+export type SeoPageKey = 'home' | 'json' | 'sql' | 'csharp';
+
 export interface SeoRouteData {
   title: string;
   description: string;
   h1: string;
   mode: 'json' | 'sql' | 'csharp';
+  page: SeoPageKey;
+  breadcrumbLabel: string;
+  introduction: string;
+  features?: string[];
+  benefitsHeading?: string;
+  benefits?: string[];
+  stepsHeading?: string;
+  steps?: string[];
+  supportedItems?: string[];
+  faqs?: SeoFaq[];
+  whyText?: string;
 }
 
-export const routes: Routes = [
-  {
-    path: '',
-    component: SeoRouteMarker,
-    data: {
-      title: 'JSON Formatter, SQL Formatter & JSON to C# Converter | Bivzy Format',
-      description: 'Format, beautify and minify JSON and SQL code online. Convert JSON to C# classes instantly. Free, secure and browser-based. 100% client-side processing.',
-      h1: 'Free Online JSON Formatter, SQL Formatter and JSON to C# Converter',
-      mode: 'json'
-    } satisfies SeoRouteData
+export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
+  home: {
+    title: 'JSON Formatter, SQL Formatter & JSON to C# Converter | Bivzy Format',
+    description: 'Format, beautify and minify JSON and SQL code online. Convert JSON to C# classes instantly. Free, secure and browser-based. 100% client-side processing.',
+    h1: 'Free Online JSON Formatter, SQL Formatter and JSON to C# Converter',
+    mode: 'json',
+    page: 'home',
+    breadcrumbLabel: 'Home',
+    introduction: 'Bivzy Format is a free online developer tool that helps format, beautify, and minify JSON and SQL code directly in the browser. Convert JSON into C# classes instantly, improve readability of SQL scripts, and work with structured data more efficiently. All processing happens locally in the browser, ensuring privacy and performance.',
+    features: [
+      'JSON Formatter',
+      'JSON Beautifier',
+      'JSON Minifier',
+      'SQL Formatter',
+      'SQL Beautifier',
+      'JSON to C# Converter',
+      'Browser-based processing',
+      'Privacy-first design',
+      'Fast and responsive experience'
+    ],
+    whyText: 'Bivzy Format is designed for developers who frequently work with APIs, databases, and structured data. Whether you need to format JSON responses, organize SQL queries, or generate C# classes from JSON, the platform provides quick and reliable tools without requiring software installation.'
   },
-  {
-    path: 'json-formatter',
-    component: SeoRouteMarker,
-    data: {
-      title: 'Free Online JSON Formatter & Beautifier | Bivzy Format',
-      description: 'Format, beautify and minify JSON online for free. Quickly make JSON readable or compact with secure, client-side processing.',
-      h1: 'Free Online JSON Formatter, Beautifier and Minifier',
-      mode: 'json'
-    } satisfies SeoRouteData
+  json: {
+    title: 'Free JSON Formatter & Beautifier Online | Bivzy Format',
+    description: 'Format, beautify and minify JSON online for free. Improve readability, debugging, and API analysis with private, browser-based processing.',
+    h1: 'JSON Formatter and Beautifier Online',
+    mode: 'json',
+    page: 'json',
+    breadcrumbLabel: 'JSON Formatter',
+    introduction: 'A JSON formatter helps developers transform compact or unformatted JSON data into a readable structure. Proper formatting improves debugging, API development, data analysis, and overall code maintenance.',
+    benefitsHeading: 'Benefits of JSON Formatting',
+    benefits: [
+      'Improves readability',
+      'Makes debugging easier',
+      'Helps validate JSON structure',
+      'Better API response analysis',
+      'Easier collaboration between developers'
+    ],
+    stepsHeading: 'How to Use the JSON Formatter',
+    steps: [
+      'Paste JSON data.',
+      'Click Format.',
+      'Review formatted output.',
+      'Copy or download the result.'
+    ],
+    faqs: [
+      { question: 'Is the JSON formatter free?', answer: 'Yes, it is completely free.' },
+      { question: 'Is my data uploaded to a server?', answer: 'No, all processing occurs in your browser.' },
+      { question: 'Can I format large JSON files?', answer: 'Yes, the formatter supports large JSON documents depending on browser limits.' }
+    ]
   },
-  {
-    path: 'sql-formatter',
-    component: SeoRouteMarker,
-    data: {
-      title: 'Free Online SQL Formatter & Beautifier | Bivzy Format',
-      description: 'Format and beautify SQL queries online for free. Clean up SQL scripts instantly with secure, browser-based processing.',
-      h1: 'Free Online SQL Formatter and SQL Beautifier',
-      mode: 'sql'
-    } satisfies SeoRouteData
+  sql: {
+    title: 'Free SQL Formatter & Beautifier Online | Bivzy Format',
+    description: 'Format and beautify SQL queries online for free. Improve query readability and maintenance with private, browser-based processing.',
+    h1: 'SQL Formatter and Beautifier Online',
+    mode: 'sql',
+    page: 'sql',
+    breadcrumbLabel: 'SQL Formatter',
+    introduction: 'A SQL formatter automatically organizes and beautifies SQL queries to improve readability and maintainability. Properly formatted SQL helps developers understand complex scripts and database logic quickly.',
+    benefitsHeading: 'Benefits of SQL Formatting',
+    benefits: [
+      'Better query readability',
+      'Simplified debugging',
+      'Consistent formatting standards',
+      'Easier maintenance',
+      'Improved team collaboration'
+    ],
+    supportedItems: [
+      'SELECT',
+      'INSERT',
+      'UPDATE',
+      'DELETE',
+      'CREATE TABLE',
+      'ALTER TABLE',
+      'Stored Procedures'
+    ],
+    faqs: [
+      { question: 'Does the formatter modify query logic?', answer: 'No, only formatting is changed.' },
+      { question: 'Is the tool free?', answer: 'Yes, completely free.' },
+      { question: 'Are SQL scripts uploaded anywhere?', answer: 'No, all processing is done locally in the browser.' }
+    ]
   },
-  {
-    path: 'json-to-csharp',
-    component: SeoRouteMarker,
-    data: {
-      title: 'JSON to C# Converter Online | Bivzy Format',
-      description: 'Convert JSON to C# classes online instantly. Generate C# models with optional JsonPropertyName attributes, privately in your browser.',
-      h1: 'Online JSON to C# Class Converter',
-      mode: 'csharp'
-    } satisfies SeoRouteData
+  csharp: {
+    title: 'JSON to C# Class Converter Online | Bivzy Format',
+    description: 'Convert JSON samples into strongly typed C# classes online. Generate nested .NET models in your browser for free, with no uploads.',
+    h1: 'Convert JSON to C# Classes',
+    mode: 'csharp',
+    page: 'csharp',
+    breadcrumbLabel: 'JSON to C# Converter',
+    introduction: 'The JSON to C# Converter helps .NET developers generate strongly typed C# classes directly from JSON samples. This saves development time and reduces manual coding errors.',
+    benefitsHeading: 'Benefits of JSON to C# Conversion',
+    benefits: [
+      'Faster model generation',
+      'Strongly typed classes',
+      'Reduced manual effort',
+      'Better API integration',
+      'Improved maintainability'
+    ],
+    stepsHeading: 'How It Works',
+    steps: [
+      'Paste JSON sample.',
+      'Generate classes.',
+      'Copy the generated C# code.',
+      'Use the classes in .NET applications.'
+    ],
+    faqs: [
+      { question: 'Does it support nested JSON?', answer: 'Yes, nested JSON objects and arrays are supported.' },
+      { question: 'Does it generate C# properties automatically?', answer: 'Yes, properties and nested classes are generated from the JSON sample.' },
+      { question: 'Is it free to use?', answer: 'Yes, the JSON to C# converter is free to use.' }
+    ]
   }
+};
+
+export const routes: Routes = [
+  { path: '', component: SeoRouteMarker, data: SEO_PAGES.home },
+  { path: 'json-formatter', component: SeoRouteMarker, data: SEO_PAGES.json },
+  { path: 'sql-formatter', component: SeoRouteMarker, data: SEO_PAGES.sql },
+  { path: 'json-to-csharp', component: SeoRouteMarker, data: SEO_PAGES.csharp }
 ];

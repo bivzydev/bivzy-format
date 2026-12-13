@@ -23,12 +23,14 @@ export class SeoService {
     this.meta.updateTag({ name: 'author', content: 'Bivzy' });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     this.meta.updateTag({ property: 'og:site_name', content: 'Bivzy Format' });
+    this.meta.updateTag({ property: 'og:locale', content: 'en_US' });
     this.meta.updateTag({ property: 'og:title', content: data.title });
     this.meta.updateTag({ property: 'og:description', content: data.description });
     this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary' });
     this.meta.updateTag({ name: 'twitter:title', content: data.title });
     this.meta.updateTag({ name: 'twitter:description', content: data.description });
+    this.meta.updateTag({ name: 'twitter:url', content: canonicalUrl });
 
     let canonical = this.document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -43,17 +45,60 @@ export class SeoService {
       '@type': 'WebApplication',
       name: 'Bivzy Format',
       url: SITE_URL,
+      description: data.description,
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Any',
       applicationSubCategory: 'Developer Tool'
     };
-    let script = this.document.getElementById('app-structured-data');
+
+    this.setJsonLd('app-structured-data', structuredData);
+    this.setJsonLd('breadcrumb-structured-data', {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${SITE_URL}/`
+        },
+        ...(path
+          ? [{
+              '@type': 'ListItem',
+              position: 2,
+              name: data.breadcrumbLabel,
+              item: canonicalUrl
+            }]
+          : [])
+      ]
+    });
+
+    if (data.faqs?.length) {
+      this.setJsonLd('faq-structured-data', {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: data.faqs.map(faq => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer
+          }
+        }))
+      });
+    } else {
+      this.document.getElementById('faq-structured-data')?.remove();
+    }
+  }
+
+  private setJsonLd(id: string, value: Record<string, unknown>): void {
+    let script = this.document.getElementById(id) as HTMLScriptElement | null;
     if (!script) {
       script = this.document.createElement('script');
-      script.id = 'app-structured-data';
-      script.setAttribute('type', 'application/ld+json');
+      script.id = id;
+      script.type = 'application/ld+json';
       this.document.head.appendChild(script);
     }
-    script.textContent = JSON.stringify(structuredData);
+    script.textContent = JSON.stringify(value);
   }
 }

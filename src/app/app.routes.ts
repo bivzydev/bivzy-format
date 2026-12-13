@@ -14,7 +14,7 @@ export interface SeoFaq {
   answer: string;
 }
 
-export type SeoPageKey = 'home' | 'json' | 'sql' | 'csharp';
+export type SeoPageKey = 'home' | 'json' | 'sql' | 'csharp' | 'tools';
 
 export interface SeoRouteData {
   title: string;
@@ -144,6 +144,24 @@ export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
       { question: 'Does it generate C# properties automatically?', answer: 'Yes, properties and nested classes are generated from the JSON sample.' },
       { question: 'Is it free to use?', answer: 'Yes, the JSON to C# converter is free to use.' }
     ]
+  },
+  tools: {
+    title: 'Free Online Developer Tools | Bivzy Format',
+    description: 'Decode JWTs, generate GUIDs and passwords, encode Base64, create QR codes, convert Unix timestamps, and test regular expressions privately in your browser.',
+    h1: 'Free Online Developer Tools',
+    mode: 'json',
+    page: 'tools',
+    breadcrumbLabel: 'Developer Tools',
+    introduction: 'A collection of practical developer utilities that run entirely in your browser. Your input is not uploaded to a server.',
+    features: [
+      'JWT decoder (decoding only; signatures are not verified)',
+      'GUID generator using cryptographically secure randomness',
+      'Base64 encoder and decoder',
+      'Cryptographically secure password generator',
+      'QR code generator',
+      'Unix timestamp converter',
+      'Regular expression tester'
+    ]
   }
 };
 
@@ -151,5 +169,6 @@ export const routes: Routes = [
   { path: '', component: SeoRouteMarker, data: SEO_PAGES.home },
   { path: 'json-formatter', component: SeoRouteMarker, data: SEO_PAGES.json },
   { path: 'sql-formatter', component: SeoRouteMarker, data: SEO_PAGES.sql },
-  { path: 'json-to-csharp', component: SeoRouteMarker, data: SEO_PAGES.csharp }
+  { path: 'json-to-csharp', component: SeoRouteMarker, data: SEO_PAGES.csharp },
+  { path: 'developer-tools', component: SeoRouteMarker, data: SEO_PAGES.tools }
 ];

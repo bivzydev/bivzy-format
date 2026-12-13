@@ -23,15 +23,15 @@ import { format as formatSql } from 'sql-formatter';
 
       <div class="toolbar">
         <div class="mode-switch">
-          <button [class.active]="mode === 'json'" (click)="setMode('json')">JSON</button>
-          <button [class.active]="mode === 'sql'" (click)="setMode('sql')">SQL</button>
-          <button [class.active]="mode === 'csharp'" (click)="setMode('csharp')">JSON &rarr; C#</button>
+          <button type="button" [attr.aria-pressed]="mode === 'json'" [class.active]="mode === 'json'" (click)="setMode('json')">JSON</button>
+          <button type="button" [attr.aria-pressed]="mode === 'sql'" [class.active]="mode === 'sql'" (click)="setMode('sql')">SQL</button>
+          <button type="button" [attr.aria-pressed]="mode === 'csharp'" [class.active]="mode === 'csharp'" (click)="setMode('csharp')">JSON &rarr; C#</button>
         </div>
 
         <div class="actions">
           <ng-container *ngIf="mode !== 'csharp'">
-            <button class="btn-primary" (click)="beautify()">Format / Beautify</button>
-            <button class="btn-secondary" (click)="minify()">Minify</button>
+            <button type="button" class="btn-primary" (click)="beautify()">Format / Beautify</button>
+            <button type="button" class="btn-secondary" (click)="minify()">Minify</button>
           </ng-container>
 
           <ng-container *ngIf="mode === 'csharp'">
@@ -39,29 +39,31 @@ import { format as formatSql } from 'sql-formatter';
               <input type="checkbox" [(ngModel)]="useJsonPropertyName" (change)="convertToCSharp()">
               Add [JsonPropertyName]
             </label>
-            <button class="btn-primary" (click)="convertToCSharp()">Generate C# Classes</button>
+            <button type="button" class="btn-primary" (click)="convertToCSharp()">Generate C# Classes</button>
           </ng-container>
 
-          <!-- <button class="btn-secondary" (click)="loadSample()">Sample</button>
-          <button class="btn-secondary" (click)="copyOutput()">{{ copyText }}</button>
-          <button class="btn-danger" (click)="clearAll()">Clear</button> -->
+          <button type="button" class="btn-secondary" (click)="copyOutput()" [disabled]="!outputText">{{ copyText }}</button>
+          <button type="button" class="btn-danger" (click)="clearAll()" [disabled]="!inputText && !outputText">Clear</button>
         </div>
       </div>
 
-      <div *ngIf="errorMessage" class="error-banner">{{ errorMessage }}</div>
+      <div *ngIf="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+      <div *ngIf="statusMessage" class="status-banner" role="status">{{ statusMessage }}</div>
 
       <div class="editor-grid">
         <div class="pane">
-          <label>{{ mode === 'csharp' ? 'Input (JSON)' : 'Input (' + mode.toUpperCase() + ')' }}</label>
+          <label for="input-editor">{{ mode === 'csharp' ? 'Input (JSON)' : 'Input (' + mode.toUpperCase() + ')' }}</label>
           <textarea
+            id="input-editor"
             [(ngModel)]="inputText"
             [placeholder]="mode === 'csharp' ? 'Paste your JSON payload to generate C# POCOs...' : 'Paste your raw JSON or SQL here...'"
             spellcheck="false"></textarea>
         </div>
 
         <div class="pane">
-          <label>{{ mode === 'csharp' ? 'Generated C# Classes (.NET)' : 'Formatted Output' }}</label>
+          <label for="output-editor">{{ mode === 'csharp' ? 'Generated C# Classes (.NET)' : 'Formatted Output' }}</label>
           <textarea
+            id="output-editor"
             [value]="outputText"
             readonly
             placeholder="Result will appear here..."
@@ -87,14 +89,30 @@ import { format as formatSql } from 'sql-formatter';
     .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #ccc; margin-right: 6px; cursor: pointer; }
     .actions button { padding: 8px 14px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(255, 152, 0, 0.45); outline-offset: 2px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: #ff9800; color: #000; }
     .btn-primary:hover { background: #e68900; }
     .btn-secondary { background: #1e1e1e; color: #eee; border: 1px solid #333 !important; }
     .btn-secondary:hover { border-color: #ff9800 !important; }
     .btn-danger { background: #2a1212; color: #ff6b6b; border: 1px solid #5c2222 !important; }
     .error-banner { background: #2b1111; border: 1px solid #ff4d4d; color: #ff9999; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-family: monospace; }
+    .status-banner { background: #102414; border: 1px solid #3a7a43; color: #9edaa5; padding: 10px 16px; border-radius: 6px; margin-bottom: 16px; }
     .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 768px) { .editor-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .container { padding: 0 12px 24px; }
+      header { align-items: flex-start; }
+      nav { width: 100%; display: flex; flex-wrap: wrap; }
+      nav a { margin: 0 18px 0 0; }
+      .toolbar { align-items: stretch; }
+      .mode-switch, .actions { width: 100%; }
+      .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .mode-switch button { padding: 8px 6px; }
+      .actions { align-items: center; }
+      .actions button { flex: 1 1 auto; }
+      .editor-grid { grid-template-columns: 1fr; }
+      textarea { height: 360px; }
+    }
     .pane { display: flex; flex-direction: column; }
     .pane > label { font-size: 0.85rem; color: #999; margin-bottom: 8px; font-weight: 600; }
     textarea { height: 520px; background: #121212; color: #e5e5e5; border: 1px solid #2a2a2a; border-radius: 8px; padding: 14px; font-family: "Fira Code", Consolas, monospace; font-size: 0.92rem; line-height: 1.5; resize: vertical; }
@@ -106,12 +124,16 @@ export class App {
   inputText = '';
   outputText = '';
   errorMessage = '';
+  statusMessage = '';
   copyText = 'Copy Output';
   useJsonPropertyName = true;
+  private csharpClassNames = new Set<string>();
 
   setMode(selected: 'json' | 'sql' | 'csharp') {
     this.mode = selected;
     this.errorMessage = '';
+    this.statusMessage = '';
+    this.copyText = 'Copy Output';
     if (this.inputText.trim()) {
       if (selected === 'csharp') this.convertToCSharp();
       else this.beautify();
@@ -120,6 +142,7 @@ export class App {
 
   beautify() {
     this.errorMessage = '';
+    this.statusMessage = '';
     if (!this.inputText.trim()) return;
     try {
       if (this.mode === 'json') {
@@ -134,12 +157,13 @@ export class App {
 
   minify() {
     this.errorMessage = '';
+    this.statusMessage = '';
     if (!this.inputText.trim()) return;
     try {
       if (this.mode === 'json') {
         this.outputText = JSON.stringify(JSON.parse(this.inputText));
       } else if (this.mode === 'sql') {
-        this.outputText = this.inputText.replace(/\s+/g, ' ').trim();
+        this.outputText = this.minifySql(this.inputText);
       }
     } catch (err: any) {
       this.errorMessage = `Syntax Error: ${err.message}`;
@@ -148,11 +172,15 @@ export class App {
 
   convertToCSharp() {
     this.errorMessage = '';
+    this.statusMessage = '';
+    this.csharpClassNames.clear();
     if (!this.inputText.trim()) return;
     try {
       const parsed = JSON.parse(this.inputText);
       const classes: string[] = [];
-      const rootObj = Array.isArray(parsed) ? (parsed[0] || {}) : parsed;
+      const rootObj = Array.isArray(parsed)
+        ? this.mergeObjects(parsed)
+        : parsed;
       if (typeof rootObj !== 'object' || rootObj === null) {
         this.errorMessage = 'JSON root must be an object or array of objects.';
         return;
@@ -167,19 +195,25 @@ export class App {
     }
   }
 
-  private generateClass(className: string, obj: Record<string, any>, classes: string[]) {
-    const lines: string[] = [`public class ${className}`, `{`];
+  private generateClass(className: string, obj: Record<string, any>, classes: string[]): string {
+    const uniqueName = this.getUniqueClassName(className);
+    const lines: string[] = [`public class ${uniqueName}`, `{`];
+    const propertyNames = new Set<string>();
     for (const [key, value] of Object.entries(obj)) {
-      const propName = this.toPascalCase(key);
+      let propName = this.toPascalCase(key);
+      while (propertyNames.has(propName)) propName += 'Property';
+      propertyNames.add(propName);
       const csharpType = this.resolveCSharpType(propName, value, classes);
       if (this.useJsonPropertyName) {
-        lines.push(`    [JsonPropertyName("${key}")]`);
+        const escapedKey = key.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        lines.push(`    [JsonPropertyName("${escapedKey}")]`);
       }
       lines.push(`    public ${csharpType} ${propName} { get; set; }`, '');
     }
     if (lines[lines.length - 1] === '') lines.pop();
     lines.push(`}`);
     classes.push(lines.join('\n'));
+    return uniqueName;
   }
 
   private resolveCSharpType(propName: string, value: any, classes: string[]): string {
@@ -193,19 +227,179 @@ export class App {
     }
     if (Array.isArray(value)) {
       if (value.length === 0) return 'List<object>';
-      const firstItem = value[0];
+      const nonNullItems = value.filter(item => item !== null);
+      if (nonNullItems.length === 0) return 'List<object>';
+      const firstItem = nonNullItems[0];
       if (typeof firstItem === 'object' && firstItem !== null && !Array.isArray(firstItem)) {
+        const merged = this.mergeObjects(nonNullItems);
         const singularName = propName.endsWith('s') && propName.length > 1 ? propName.slice(0, -1) : `${propName}Item`;
-        this.generateClass(singularName, firstItem, classes);
-        return `List<${singularName}>`;
+        const generatedName = this.generateClass(singularName, merged, classes);
+        return `List<${generatedName}>`;
       }
-      return `List<${this.resolveCSharpType(propName, firstItem, classes)}>`;
+      const itemTypes = new Set(nonNullItems.map(item =>
+        this.resolveCSharpType(propName, item, classes)));
+      if (itemTypes.size === 1) {
+        return `List<${Array.from(itemTypes)[0]}>`;
+      }
+      return 'List<object>';
     }
     if (typeof value === 'object') {
-      this.generateClass(propName, value, classes);
-      return propName;
+      return this.generateClass(propName, value, classes);
     }
     return 'object';
+  }
+
+  private mergeObjects(items: any[]): Record<string, any> {
+    const merged: Record<string, any[]> = {};
+    for (const item of items) {
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) continue;
+      for (const [key, value] of Object.entries(item)) {
+        if (!merged[key]) merged[key] = [];
+        merged[key].push(value);
+      }
+    }
+
+    const result: Record<string, any> = {};
+    for (const [key, values] of Object.entries(merged)) {
+      result[key] = values.every(value => value === null)
+        ? null
+        : this.mergeSampleValues(values.filter(value => value !== null));
+    }
+    return result;
+  }
+
+  private mergeSampleValues(values: any[]): any {
+    if (values.length === 0) return null;
+    const first = values[0];
+    if (Array.isArray(first)) {
+      return values.reduce((combined: any[], value) =>
+        combined.concat(Array.isArray(value) ? value : [value]), []);
+    }
+    if (typeof first === 'object' && first !== null) {
+      return this.mergeObjects(values);
+    }
+    return first;
+  }
+
+  private getUniqueClassName(className: string): string {
+    if (!this.csharpClassNames.has(className)) {
+      this.csharpClassNames.add(className);
+      return className;
+    }
+    let suffix = 2;
+    let candidate = `${className}${suffix}`;
+    while (this.csharpClassNames.has(candidate)) {
+      suffix++;
+      candidate = `${className}${suffix}`;
+    }
+    this.csharpClassNames.add(candidate);
+    return candidate;
+  }
+
+  private minifySql(sql: string): string {
+    let output = '';
+    for (let i = 0; i < sql.length;) {
+      if (sql.startsWith('--', i)) {
+        i += 2;
+        while (i < sql.length && sql[i] !== '\n' && sql[i] !== '\r') i++;
+        continue;
+      }
+      if (sql.startsWith('/*', i)) {
+        i += 2;
+        let depth = 1;
+        while (i < sql.length && depth > 0) {
+          if (sql.startsWith('/*', i)) {
+            depth++;
+            i += 2;
+          } else if (sql.startsWith('*/', i)) {
+            depth--;
+            i += 2;
+          } else {
+            i++;
+          }
+        }
+        continue;
+      }
+      const char = sql[i];
+      if (char === "'" || char === '"' || char === '`') {
+        const quote = char;
+        output += quote;
+        i++;
+        while (i < sql.length) {
+          output += sql[i];
+          if (sql[i] === quote) {
+            if (sql[i + 1] === quote) {
+              output += sql[++i];
+              i++;
+              continue;
+            }
+            i++;
+            break;
+          }
+          i++;
+        }
+        continue;
+      }
+      if (char === '[') {
+        output += '[';
+        i++;
+        while (i < sql.length) {
+          output += sql[i];
+          if (sql[i] === ']') {
+            i++;
+            break;
+          }
+          i++;
+        }
+        continue;
+      }
+      if (/\s/.test(char)) {
+        if (output && !/\s$/.test(output) && !/[([,.;]\s*$/.test(output)) {
+          output += ' ';
+        }
+        i++;
+        continue;
+      }
+      output += char;
+      i++;
+    }
+    return output
+      .replace(/\s+/g, ' ')
+      .replace(/\s+([),;])/g, '$1')
+      .replace(/([(,])\s+/g, '$1')
+      .replace(/\s+([.=])/g, '$1')
+      .replace(/([.=])\s+/g, '$1')
+      .trim();
+  }
+
+  async copyOutput() {
+    if (!this.outputText) return;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(this.outputText);
+      } else if (typeof document !== 'undefined') {
+        const temporary = document.createElement('textarea');
+        temporary.value = this.outputText;
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        document.execCommand('copy');
+        temporary.remove();
+      }
+      this.copyText = 'Copied!';
+      this.statusMessage = 'Output copied to clipboard.';
+    } catch {
+      this.errorMessage = 'Could not copy the output. Select the output text and copy it manually.';
+    }
+  }
+
+  clearAll() {
+    this.inputText = '';
+    this.outputText = '';
+    this.errorMessage = '';
+    this.statusMessage = '';
+    this.copyText = 'Copy Output';
   }
 
   private toPascalCase(str: string): string {

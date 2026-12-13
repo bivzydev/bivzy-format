@@ -27,6 +27,44 @@ describe('App', () => {
     expect(compiled.querySelector('#input-editor')?.getAttribute('placeholder')).toBe('Paste your JSON here...');
   });
 
+  it('should render popular tool cards and the developer tools CTA on the homepage', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.hero h1')?.textContent).toContain('Free Online JSON Formatter');
+    expect(compiled.querySelectorAll('.feature-badges li').length).toBe(4);
+    expect(compiled.querySelectorAll('.tool-card').length).toBe(7);
+    expect(compiled.querySelectorAll('.tool-card app-tool-icon').length).toBe(7);
+    expect(compiled.querySelector('.tool-card a[href="https://format.bivzy.com/developer-tools#jwt-decoder"]')).toBeTruthy();
+    expect(compiled.textContent).toContain('More Free Developer Tools');
+    expect(compiled.querySelector('.tools-cta a')?.getAttribute('href')).toBe('https://format.bivzy.com/developer-tools');
+  });
+
+  it('should expose touch-friendly mobile navigation controls', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const menuToggle = compiled.querySelector('.menu-toggle') as HTMLButtonElement;
+    expect(menuToggle).toBeTruthy();
+    menuToggle.click();
+    fixture.detectChanges();
+    expect(menuToggle.getAttribute('aria-expanded')).toBe('true');
+    expect(compiled.querySelector('.site-nav')?.classList.contains('is-open')).toBeTrue();
+  });
+
+  it('should count editor lines and characters', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.inputText = 'first line\nsecond line';
+    app.outputText = 'one';
+
+    expect(app.inputLineCount).toBe(2);
+    expect(app.outputLineCount).toBe(1);
+    expect(app.inputText.length).toBe(22);
+  });
+
   it('should render editor placeholders for the selected mode', () => {
     const sqlFixture = TestBed.createComponent(App);
     sqlFixture.componentInstance.mode = 'sql';
@@ -71,6 +109,10 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toBe('Free Online Developer Tools');
     expect(compiled.textContent).toContain('JWT Decoder');
     expect(compiled.textContent).toContain('Regex Tester');
+    expect(compiled.querySelectorAll('.directory-card app-tool-icon').length).toBe(7);
+    expect(compiled.textContent).toContain('Free Developer Tools for .NET, Angular, SQL and API Development');
+    expect(compiled.querySelector('.related-tools a[href="/json-formatter"]')).toBeTruthy();
+    expect(compiled.querySelector('.footer-columns a[href="/developer-tools#jwt-decoder"]')).toBeTruthy();
     expect(compiled.querySelector('.formatter')).toBeNull();
     expect(document.title).toBe('Free Online Developer Tools | Bivzy Format');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/developer-tools');
@@ -84,6 +126,19 @@ describe('App', () => {
     app.beautify();
     expect(app.outputText).toContain('\n  "name": "Bivzy"');
     expect(app.errorMessage).toBe('');
+  });
+
+  it('should surface invalid JSON as an error toast and clear stale output', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.inputText = '{"broken":';
+    app.outputText = 'stale output';
+
+    await app.beautify();
+
+    expect(app.outputText).toBe('');
+    expect(app.errorMessage).toContain('Syntax Error:');
+    expect(app.isProcessing).toBeFalse();
   });
 
   it('should switch to SQL and beautify pasted SQL', async () => {

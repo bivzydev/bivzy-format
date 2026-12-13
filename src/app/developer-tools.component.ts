@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 
@@ -145,8 +145,10 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
       </section>
     </section>
   `,
+  styleUrl: './developer-tools.component.scss'
 })
 export class DeveloperToolsComponent implements OnInit, OnDestroy {
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
   readonly tools: { id: ToolId; label: string; icon: ToolIconName; description: string }[] = [
     { id: 'jwt', label: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally without sending data to servers.' },
     { id: 'guid', label: 'GUID Generator', icon: 'guid', description: 'Generate secure, random GUIDs for .NET, SQL Server and distributed systems.' },
@@ -355,6 +357,8 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
       this.toolStatus = 'QR code generated locally.';
     } catch (error) {
       this.toolError = `Could not generate the QR code: ${this.errorMessage(error)}`;
+    } finally {
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -454,6 +458,8 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
       this.toolStatus = 'Copied to clipboard.';
     } catch (error) {
       this.toolError = `Could not copy the result: ${this.errorMessage(error)}`;
+    } finally {
+      this.changeDetectorRef.markForCheck();
     }
   }
 

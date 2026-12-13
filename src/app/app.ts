@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
@@ -92,7 +92,7 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 
             <div class="actions toolbar-actions">
               <ng-container *ngIf="mode !== 'csharp'">
-                <button type="button" class="btn-primary" (click)="beautify()" [disabled]="isProcessing || !inputText.trim()">
+                <button type="button" class="btn-primary" [class.is-loading]="isProcessing" (click)="beautify()" [disabled]="isProcessing || !inputText.trim()">
                   <span *ngIf="isProcessing" class="spinner" aria-hidden="true"></span>
                   {{ isProcessing ? 'Formatting...' : 'Format / Beautify' }}
                 </button>
@@ -292,6 +292,7 @@ export class App implements OnInit {
   private readonly router = inject(Router);
   private readonly seoService = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   seoData = SEO_PAGES.home;
   mode: 'json' | 'sql' | 'csharp' = 'json';
@@ -385,6 +386,7 @@ export class App implements OnInit {
       this.errorMessage = `Syntax Error: ${this.getErrorMessage(error)}`;
     } finally {
       this.isProcessing = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -636,6 +638,8 @@ export class App implements OnInit {
       this.statusMessage = 'Output copied to clipboard.';
     } catch (error) {
       this.errorMessage = `Could not copy the output: ${this.getErrorMessage(error)}`;
+    } finally {
+      this.changeDetectorRef.markForCheck();
     }
   }
 

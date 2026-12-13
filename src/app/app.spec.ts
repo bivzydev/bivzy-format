@@ -143,13 +143,17 @@ describe('App', () => {
 
   it('should switch to SQL and beautify pasted SQL', async () => {
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
     const app = fixture.componentInstance;
     app.setMode('sql');
     app.onInputChange('SELECT Id,Name FROM Users');
     await app.beautify();
+    await fixture.whenStable();
     expect(app.outputText).toContain('SELECT');
     expect(app.outputText).toContain('FROM');
     expect(app.errorMessage).toBe('');
+    expect(fixture.nativeElement.querySelector('#output-editor').value).toContain('SELECT');
+    expect(fixture.nativeElement.querySelector('.toolbar-actions .btn-primary').disabled).toBeFalse();
   });
 
   it('should clear stale output when input changes', () => {

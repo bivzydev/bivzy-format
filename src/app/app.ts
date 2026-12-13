@@ -56,7 +56,12 @@ import { format as formatSql } from 'sql-formatter';
           <textarea
             id="input-editor"
             [(ngModel)]="inputText"
-            [placeholder]="mode === 'csharp' ? 'Paste your JSON payload to generate C# POCOs...' : 'Paste your raw JSON or SQL here...'"
+            (ngModelChange)="onInputChange($event)"
+            [placeholder]="mode === 'csharp'
+              ? 'Paste JSON to generate C# classes...'
+              : mode === 'sql'
+                ? 'Paste your SQL query here...'
+                : 'Paste your JSON here...'"
             spellcheck="false"></textarea>
         </div>
 
@@ -66,7 +71,7 @@ import { format as formatSql } from 'sql-formatter';
             id="output-editor"
             [value]="outputText"
             readonly
-            placeholder="Result will appear here..."
+            [placeholder]="mode === 'csharp' ? 'Generated C# classes will appear here...' : mode === 'sql' ? 'Formatted SQL will appear here...' : 'Formatted JSON will appear here...'"
             spellcheck="false"></textarea>
         </div>
       </div>
@@ -134,10 +139,15 @@ export class App {
     this.errorMessage = '';
     this.statusMessage = '';
     this.copyText = 'Copy Output';
-    if (this.inputText.trim()) {
-      if (selected === 'csharp') this.convertToCSharp();
-      else this.beautify();
-    }
+    this.outputText = '';
+  }
+
+  onInputChange(value: string) {
+    this.inputText = value;
+    this.outputText = '';
+    this.errorMessage = '';
+    this.statusMessage = '';
+    this.copyText = 'Copy Output';
   }
 
   beautify() {
@@ -148,7 +158,8 @@ export class App {
       if (this.mode === 'json') {
         this.outputText = JSON.stringify(JSON.parse(this.inputText), null, 2);
       } else if (this.mode === 'sql') {
-        this.outputText = formatSql(this.inputText, { language: 'tsql' });
+        const formatted = formatSql(this.inputText, { language: 'tsql' });
+        this.outputText = formatted.trim() ? formatted : this.inputText.trim();
       }
     } catch (err: any) {
       this.errorMessage = `Syntax Error: ${err.message}`;

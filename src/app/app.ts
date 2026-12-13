@@ -6,11 +6,12 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SEO_PAGES, SeoRouteData } from './app.routes';
 import { SeoService } from './seo.service';
+import { DeveloperToolsComponent } from './developer-tools.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet],
+  imports: [CommonModule, FormsModule, RouterOutlet, DeveloperToolsComponent],
   template: `
     <div class="container">
       <header>
@@ -22,6 +23,7 @@ import { SeoService } from './seo.service';
           <a href="/json-formatter">JSON Formatter</a>
           <a href="/sql-formatter">SQL Formatter</a>
           <a href="/json-to-csharp">JSON to C#</a>
+          <a href="/developer-tools">Developer Tools</a>
           <a href="https://bivzy.com">Bivzy Home</a>
           <a href="https://invoice.bivzy.com">Invoice</a>
           <a href="https://hooks.bivzy.com">Hooks</a>
@@ -38,7 +40,9 @@ import { SeoService } from './seo.service';
 
         <h1 class="page-title">{{ seoData.h1 }}</h1>
 
-        <section class="formatter" aria-label="Online code formatter">
+        <app-developer-tools *ngIf="seoData.page === 'tools'"></app-developer-tools>
+
+        <section *ngIf="seoData.page !== 'tools'" class="formatter" aria-label="Online code formatter">
           <div class="toolbar">
             <div class="mode-switch">
               <button type="button" [attr.aria-pressed]="mode === 'json'" [class.active]="mode === 'json'" (click)="setMode('json')">JSON</button>
@@ -150,6 +154,7 @@ import { SeoService } from './seo.service';
             <li><a href="/json-formatter">Free JSON Formatter and Beautifier</a></li>
             <li><a href="/sql-formatter">Free SQL Formatter and Beautifier</a></li>
             <li><a href="/json-to-csharp">JSON to C# Class Converter</a></li>
+            <li><a href="/developer-tools">Free Online Developer Tools</a></li>
           </ul>
         </section>
       </main>
@@ -161,6 +166,7 @@ import { SeoService } from './seo.service';
           <a href="/json-formatter">JSON Formatter</a>
           <a href="/sql-formatter">SQL Formatter</a>
           <a href="/json-to-csharp">JSON to C# Converter</a>
+          <a href="/developer-tools">Developer Tools</a>
         </nav>
       </footer>
       <router-outlet></router-outlet>

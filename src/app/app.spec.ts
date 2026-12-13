@@ -59,6 +59,23 @@ describe('App', () => {
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Format and beautify SQL');
   });
 
+  it('should render the developer tools page with route-specific metadata', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/developer-tools');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toBe('Free Online Developer Tools');
+    expect(compiled.textContent).toContain('JWT Decoder');
+    expect(compiled.textContent).toContain('Regex Tester');
+    expect(compiled.querySelector('.formatter')).toBeNull();
+    expect(document.title).toBe('Free Online Developer Tools | Bivzy Format');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/developer-tools');
+  });
+
   it('should beautify JSON', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

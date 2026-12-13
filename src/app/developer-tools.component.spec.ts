@@ -25,6 +25,17 @@ describe('DeveloperToolsComponent', () => {
     expect(component.toolStatus).toContain('not been verified');
   });
 
+  it('opens the tool addressed by a fragment link', () => {
+    const fixture = TestBed.createComponent(DeveloperToolsComponent);
+    window.location.hash = '#guid-generator';
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#guid-generator')).toBeTruthy();
+    window.location.hash = '';
+    fixture.destroy();
+  });
+
   it('round-trips Unicode text through Base64', () => {
     component.base64Input = 'Bivzy 🚀';
     component.convertBase64();

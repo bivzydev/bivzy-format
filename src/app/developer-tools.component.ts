@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 
 type ToolId = 'jwt' | 'guid' | 'base64' | 'password' | 'qr' | 'timestamp' | 'regex';
 type Base64Action = 'encode' | 'decode';
@@ -10,25 +11,35 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
 @Component({
   selector: 'app-developer-tools',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ToolIconComponent],
   template: `
     <section class="tool-suite" aria-label="Developer utilities">
-      <nav class="tool-nav" aria-label="Developer tools">
-        <button
-          *ngFor="let tool of tools"
-          type="button"
-          [class.active]="activeTool === tool.id"
-          [attr.aria-pressed]="activeTool === tool.id"
-          (click)="selectTool(tool.id)">
-          {{ tool.label }}
-        </button>
-      </nav>
+      <section class="tool-directory" aria-labelledby="tool-directory-heading">
+        <div class="directory-heading">
+          <div>
+            <span class="eyebrow">Privacy-friendly utilities</span>
+            <h2 id="tool-directory-heading">Choose a Developer Tool</h2>
+          </div>
+          <p>Every tool runs locally in your browser. Your input is never uploaded.</p>
+        </div>
+        <div class="tool-directory-grid">
+          <article *ngFor="let tool of tools" class="directory-card" [class.active]="activeTool === tool.id">
+            <app-tool-icon class="tool-icon" [name]="tool.icon"></app-tool-icon>
+            <h3>{{ tool.label }}</h3>
+            <p>{{ tool.description }}</p>
+            <button type="button" class="btn-primary" [attr.aria-pressed]="activeTool === tool.id" (click)="selectTool(tool.id)">
+              Open Tool <span aria-hidden="true">&rarr;</span>
+            </button>
+          </article>
+        </div>
+      </section>
 
-      <p class="privacy-note">All tools run locally in your browser. Nothing is uploaded.</p>
-      <p *ngIf="toolError" class="error-banner" role="alert">{{ toolError }}</p>
-      <p *ngIf="toolStatus" class="status-banner" role="status">{{ toolStatus }}</p>
+      <div *ngIf="toolError || toolStatus" class="tool-toast-region" aria-live="polite">
+        <p *ngIf="toolError" class="tool-toast tool-toast-error" role="alert">{{ toolError }}</p>
+        <p *ngIf="toolStatus" class="tool-toast tool-toast-success" role="status">{{ toolStatus }}</p>
+      </div>
 
-      <section *ngIf="activeTool === 'jwt'" class="tool-panel" aria-labelledby="jwt-heading">
+      <section *ngIf="activeTool === 'jwt'" id="jwt-decoder" class="tool-panel" aria-labelledby="jwt-heading">
         <h2 id="jwt-heading">JWT Decoder</h2>
         <p>Decode a JWT header and payload. This does not verify the token signature or trust its claims.</p>
         <label for="jwt-input">JWT</label>
@@ -46,7 +57,7 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
         </div>
       </section>
 
-      <section *ngIf="activeTool === 'guid'" class="tool-panel" aria-labelledby="guid-heading">
+      <section *ngIf="activeTool === 'guid'" id="guid-generator" class="tool-panel" aria-labelledby="guid-heading">
         <h2 id="guid-heading">GUID Generator</h2>
         <p>Create RFC 4122 version 4 GUIDs with cryptographically secure randomness.</p>
         <label for="guid-count">Number of GUIDs (1-100)</label>
@@ -57,7 +68,7 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
         <button type="button" class="btn-secondary" [disabled]="!guidOutput" (click)="copyToolOutput(guidOutput)">Copy</button>
       </section>
 
-      <section *ngIf="activeTool === 'base64'" class="tool-panel" aria-labelledby="base64-heading">
+      <section *ngIf="activeTool === 'base64'" id="base64" class="tool-panel" aria-labelledby="base64-heading">
         <h2 id="base64-heading">Base64 Encoder / Decoder</h2>
         <div class="action-row">
           <button type="button" class="btn-secondary" [class.active]="base64Action === 'encode'" (click)="base64Action = 'encode'">Encode</button>
@@ -71,7 +82,7 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
         <button type="button" class="btn-secondary" [disabled]="!base64Output" (click)="copyToolOutput(base64Output)">Copy</button>
       </section>
 
-      <section *ngIf="activeTool === 'password'" class="tool-panel" aria-labelledby="password-heading">
+      <section *ngIf="activeTool === 'password'" id="password-generator" class="tool-panel" aria-labelledby="password-heading">
         <h2 id="password-heading">Password Generator</h2>
         <p>Passwords are generated using your browser's cryptographically secure random number generator.</p>
         <label for="password-length">Length (8-128)</label>
@@ -89,7 +100,7 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
         <button type="button" class="btn-secondary" [disabled]="!passwordOutput" (click)="copyToolOutput(passwordOutput)">Copy</button>
       </section>
 
-      <section *ngIf="activeTool === 'qr'" class="tool-panel" aria-labelledby="qr-heading">
+      <section *ngIf="activeTool === 'qr'" id="qr-code" class="tool-panel" aria-labelledby="qr-heading">
         <h2 id="qr-heading">QR Code Generator</h2>
         <label for="qr-input">Text or URL</label>
         <textarea id="qr-input" [(ngModel)]="qrInput" placeholder="Enter text or a URL..." spellcheck="false"></textarea>
@@ -100,7 +111,7 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
         </div>
       </section>
 
-      <section *ngIf="activeTool === 'timestamp'" class="tool-panel" aria-labelledby="timestamp-heading">
+      <section *ngIf="activeTool === 'timestamp'" id="unix-timestamp" class="tool-panel" aria-labelledby="timestamp-heading">
         <h2 id="timestamp-heading">Unix Timestamp Converter</h2>
         <label for="timestamp-direction">Conversion</label>
         <select id="timestamp-direction" [(ngModel)]="timestampDirection">
@@ -120,7 +131,7 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
         <div *ngIf="timestampOutput" class="result-box"><strong>{{ timestampDirection === 'to-date' ? 'UTC' : 'Unix timestamp' }}:</strong> {{ timestampOutput }}</div>
       </section>
 
-      <section *ngIf="activeTool === 'regex'" class="tool-panel" aria-labelledby="regex-heading">
+      <section *ngIf="activeTool === 'regex'" id="regex-tester" class="tool-panel" aria-labelledby="regex-heading">
         <h2 id="regex-heading">Regex Tester</h2>
         <label for="regex-pattern">Regular expression</label>
         <input id="regex-pattern" type="text" [(ngModel)]="regexPattern" placeholder="e.g. \\b\\w+\\b">
@@ -134,44 +145,16 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
       </section>
     </section>
   `,
-  styles: [`
-    :host { display: block; }
-    .tool-suite { margin: 20px 0; }
-    .tool-nav, .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tool-nav button, .btn-secondary, .btn-primary { border-radius: 6px; padding: 9px 14px; cursor: pointer; font-weight: 600; }
-    .tool-nav button, .btn-secondary { background: #1e1e1e; color: #eee; border: 1px solid #333; }
-    .tool-nav button.active, .btn-secondary.active { border-color: #ff9800; color: #ffb74d; }
-    .btn-primary { background: #ff9800; color: #000; border: 0; margin: 12px 0; }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    .privacy-note { color: #9edaa5; margin: 12px 0; }
-    .tool-panel { background: #111; border: 1px solid #292929; border-radius: 10px; padding: 20px; }
-    .tool-panel h2 { margin: 0 0 8px; color: #f5f5f5; }
-    .tool-panel p { color: #aaa; line-height: 1.5; margin: 0 0 16px; }
-    .tool-panel > label, .result-grid label { display: block; margin: 14px 0 7px; color: #ccc; font-size: .9rem; font-weight: 600; }
-    textarea, input[type="text"], input[type="number"], select, .text-output { box-sizing: border-box; width: 100%; padding: 12px; background: #0a0a0a; color: #eee; border: 1px solid #333; border-radius: 6px; font:  .95rem/1.5 "Fira Code", Consolas, monospace; }
-    textarea { min-height: 130px; resize: vertical; }
-    input[type="number"], select, .text-output { max-width: 420px; }
-    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .result-grid textarea { min-height: 180px; }
-    fieldset { display: flex; flex-wrap: wrap; gap: 14px; border: 1px solid #333; border-radius: 6px; color: #ccc; margin: 16px 0 0; padding: 12px; }
-    fieldset label { display: flex; align-items: center; gap: 6px; }
-    .qr-result { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 16px; }
-    .qr-result img { width: 256px; max-width: 100%; background: #fff; padding: 10px; border-radius: 6px; }
-    .result-box { margin-top: 16px; padding: 14px; background: #0a0a0a; border: 1px solid #333; border-radius: 6px; color: #eee; font-family: monospace; }
-    .error-banner { background: #2b1111; border: 1px solid #ff4d4d; color: #ff9999; padding: 12px 16px; border-radius: 6px; }
-    .status-banner { background: #102414; border: 1px solid #3a7a43; color: #9edaa5; padding: 10px 16px; border-radius: 6px; }
-    @media (max-width: 700px) { .tool-panel { padding: 14px; } .result-grid { grid-template-columns: 1fr; } }
-  `]
 })
-export class DeveloperToolsComponent {
-  readonly tools: { id: ToolId; label: string }[] = [
-    { id: 'jwt', label: 'JWT Decoder' },
-    { id: 'guid', label: 'GUID Generator' },
-    { id: 'base64', label: 'Base64' },
-    { id: 'password', label: 'Password Generator' },
-    { id: 'qr', label: 'QR Code' },
-    { id: 'timestamp', label: 'Unix Timestamp' },
-    { id: 'regex', label: 'Regex Tester' }
+export class DeveloperToolsComponent implements OnInit, OnDestroy {
+  readonly tools: { id: ToolId; label: string; icon: ToolIconName; description: string }[] = [
+    { id: 'jwt', label: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally without sending data to servers.' },
+    { id: 'guid', label: 'GUID Generator', icon: 'guid', description: 'Generate secure, random GUIDs for .NET, SQL Server and distributed systems.' },
+    { id: 'base64', label: 'Base64 Encoder / Decoder', icon: 'base64', description: 'Encode plain text or decode Base64 directly in your browser.' },
+    { id: 'password', label: 'Password Generator', icon: 'password', description: 'Generate strong passwords with your choice of length and character sets.' },
+    { id: 'qr', label: 'QR Code Generator', icon: 'qr', description: 'Create a QR code from a URL, text or contact information.' },
+    { id: 'timestamp', label: 'Unix Timestamp Converter', icon: 'timestamp', description: 'Convert Unix timestamps to readable dates and back again.' },
+    { id: 'regex', label: 'Regex Tester', icon: 'regex', description: 'Test regular expressions and inspect matching results.' }
   ];
 
   activeTool: ToolId = 'jwt';
@@ -202,11 +185,60 @@ export class DeveloperToolsComponent {
   regexFlags = 'g';
   regexInput = '';
   regexOutput = '';
+  private readonly onHashChange = () => this.selectToolFromHash();
+
+  ngOnInit(): void {
+    this.selectToolFromHash();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('hashchange', this.onHashChange);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('hashchange', this.onHashChange);
+    }
+  }
+
+  private selectToolFromHash(): void {
+    if (typeof window === 'undefined') return;
+
+    const hashTools: Record<string, ToolId> = {
+      'jwt-decoder': 'jwt',
+      'guid-generator': 'guid',
+      base64: 'base64',
+      'password-generator': 'password',
+      'qr-code': 'qr',
+      'unix-timestamp': 'timestamp',
+      'regex-tester': 'regex'
+    };
+    const selectedTool = hashTools[window.location.hash.slice(1)];
+    if (!selectedTool) return;
+
+    this.activeTool = selectedTool;
+    setTimeout(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView(), 0);
+  }
 
   selectTool(tool: ToolId): void {
     this.activeTool = tool;
     this.toolError = '';
     this.toolStatus = '';
+    setTimeout(() => document.getElementById(this.toolElementId(tool))?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    }), 0);
+  }
+
+  private toolElementId(tool: ToolId): string {
+    return {
+      jwt: 'jwt-decoder',
+      guid: 'guid-generator',
+      base64: 'base64',
+      password: 'password-generator',
+      qr: 'qr-code',
+      timestamp: 'unix-timestamp',
+      regex: 'regex-tester'
+    }[tool];
   }
 
   decodeJwt(): void {

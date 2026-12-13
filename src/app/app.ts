@@ -7,27 +7,44 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SEO_PAGES, SeoRouteData } from './app.routes';
 import { SeoService } from './seo.service';
 import { DeveloperToolsComponent } from './developer-tools.component';
+import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet, DeveloperToolsComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, DeveloperToolsComponent, ToolIconComponent],
   template: `
     <div class="container">
-      <header>
+      <header class="site-header">
         <div class="brand">
-          <span class="logo">Bivzy Format</span>
-          <span class="badge">100% Client-Side • Privacy First</span>
+          <a class="logo" href="/" aria-label="Bivzy Format home">Bivzy <span>Format</span></a>
         </div>
-        <nav aria-label="Primary navigation">
-          <a href="/json-formatter">JSON Formatter</a>
-          <a href="/sql-formatter">SQL Formatter</a>
-          <a href="/json-to-csharp">JSON to C#</a>
-          <a href="/developer-tools">Developer Tools</a>
-          <a href="https://bivzy.com">Bivzy Home</a>
-          <a href="https://invoice.bivzy.com">Invoice</a>
-          <a href="https://hooks.bivzy.com">Hooks</a>
+        <nav id="primary-navigation" class="site-nav" [class.is-open]="isMenuOpen" aria-label="Primary navigation">
+          <a href="/json-formatter" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+            <span>JSON Formatter</span>
+          </a>
+          <a href="/sql-formatter" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+            <span>SQL Formatter</span>
+          </a>
+          <a href="/json-to-csharp" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+            <span>JSON to C#</span>
+          </a>
+          <a href="/developer-tools" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 10-2 2 2 2m4 0 2-4"/></svg>
+            <span>Developer Tools</span>
+          </a>
         </nav>
+        <div class="header-actions">
+          <button class="github-placeholder" type="button" disabled aria-label="GitHub link coming soon" title="GitHub link coming soon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.1-1.5 6.1-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6s-1.2-.4-3.8 1.4a13 13 0 0 0-6.9 0C5.4 1.1 4.2 1.5 4.2 1.5a4.8 4.8 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.1 6.4 6.1 6.7a3.4 3.4 0 0 0-.9 2.7V22"/></svg>
+          </button>
+          <button class="menu-toggle" type="button" aria-controls="primary-navigation" [attr.aria-expanded]="isMenuOpen" (click)="isMenuOpen = !isMenuOpen" aria-label="Toggle navigation menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
       </header>
 
       <main>
@@ -38,22 +55,48 @@ import { DeveloperToolsComponent } from './developer-tools.component';
           </ol>
         </nav>
 
-        <h1 class="page-title">{{ seoData.h1 }}</h1>
+        <section *ngIf="seoData.page === 'home'" class="hero" aria-labelledby="home-heading">
+          <span class="eyebrow">Developer tools, without the overhead</span>
+          <h1 id="home-heading">{{ seoData.h1 }}</h1>
+          <p>Fast, privacy-first developer tools that run entirely in your browser. No uploads. No tracking. No installation.</p>
+          <ul class="feature-badges" aria-label="Product benefits">
+            <li><span aria-hidden="true">✓</span> 100% Client Side</li>
+            <li><span aria-hidden="true">✓</span> Privacy First</li>
+            <li><span aria-hidden="true">✓</span> Fast Performance</li>
+            <li><span aria-hidden="true">✓</span> Free Forever</li>
+          </ul>
+        </section>
+
+        <h1 *ngIf="seoData.page !== 'home'" class="page-title">{{ seoData.h1 }}</h1>
+
+        <section *ngIf="seoData.page === 'tools'" class="tools-seo-copy" aria-labelledby="tools-seo-heading">
+          <h2 id="tools-seo-heading">Free Developer Tools for .NET, Angular, SQL and API Development</h2>
+          <p>Bivzy Format provides a collection of free online developer tools that run entirely within your browser. Format JSON, beautify SQL, convert JSON to C# classes, decode JWT tokens, generate GUIDs, test regular expressions, convert Unix timestamps, generate secure passwords, and more. These tools are designed for developers, software engineers, API testers, and database professionals looking for fast and privacy-friendly utilities.</p>
+        </section>
 
         <app-developer-tools *ngIf="seoData.page === 'tools'"></app-developer-tools>
 
-        <section *ngIf="seoData.page !== 'tools'" class="formatter" aria-label="Online code formatter">
-          <div class="toolbar">
-            <div class="mode-switch">
-              <button type="button" [attr.aria-pressed]="mode === 'json'" [class.active]="mode === 'json'" (click)="setMode('json')">JSON</button>
-              <button type="button" [attr.aria-pressed]="mode === 'sql'" [class.active]="mode === 'sql'" (click)="setMode('sql')">SQL</button>
-              <button type="button" [attr.aria-pressed]="mode === 'csharp'" [class.active]="mode === 'csharp'" (click)="setMode('csharp')">JSON &rarr; C#</button>
+        <section *ngIf="seoData.page !== 'tools'" class="formatter" aria-label="Online code formatter" [attr.aria-busy]="isProcessing">
+          <div class="formatter-toolbar">
+            <div class="mode-switch" role="tablist" aria-label="Choose a formatter">
+              <button id="mode-json-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'json'" [class.active]="mode === 'json'" [disabled]="isProcessing" (click)="setMode('json')">
+                <span class="mode-symbol" aria-hidden="true">&#123;&#125;</span><span>JSON</span>
+              </button>
+              <button id="mode-sql-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'sql'" [class.active]="mode === 'sql'" [disabled]="isProcessing" (click)="setMode('sql')">
+                <span class="mode-symbol sql-symbol" aria-hidden="true">SQL</span><span>SQL</span>
+              </button>
+              <button id="mode-csharp-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'csharp'" [class.active]="mode === 'csharp'" [disabled]="isProcessing" (click)="setMode('csharp')">
+                <span class="mode-symbol csharp-symbol" aria-hidden="true">C#</span><span>JSON to C#</span>
+              </button>
             </div>
 
-            <div class="actions">
+            <div class="actions toolbar-actions">
               <ng-container *ngIf="mode !== 'csharp'">
-                <button type="button" class="btn-primary" (click)="beautify()">Format / Beautify</button>
-                <button type="button" class="btn-secondary" (click)="minify()">Minify</button>
+                <button type="button" class="btn-primary" (click)="beautify()" [disabled]="isProcessing || !inputText.trim()">
+                  <span *ngIf="isProcessing" class="spinner" aria-hidden="true"></span>
+                  {{ isProcessing ? 'Formatting...' : 'Format / Beautify' }}
+                </button>
+                <button type="button" class="btn-secondary" (click)="minify()" [disabled]="isProcessing || !inputText.trim()">Minify</button>
               </ng-container>
 
               <ng-container *ngIf="mode === 'csharp'">
@@ -64,18 +107,21 @@ import { DeveloperToolsComponent } from './developer-tools.component';
                 <button type="button" class="btn-primary" (click)="convertToCSharp()">Generate C# Classes</button>
               </ng-container>
 
-              <button type="button" class="btn-secondary" (click)="copyOutput()" [disabled]="!outputText">{{ copyText }}</button>
-              <button type="button" class="btn-secondary" (click)="downloadOutput()" [disabled]="!outputText">Download</button>
-              <button type="button" class="btn-danger" (click)="clearAll()" [disabled]="!inputText && !outputText">Clear</button>
+              <button type="button" class="btn-danger" (click)="clearAll()" [disabled]="isProcessing || (!inputText && !outputText)">Clear</button>
             </div>
           </div>
 
-          <div *ngIf="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
-          <div *ngIf="statusMessage" class="status-banner" role="status">{{ statusMessage }}</div>
+          <div *ngIf="errorMessage || statusMessage" class="toast-region">
+            <div *ngIf="errorMessage" class="toast toast-error" role="alert">{{ errorMessage }}</div>
+            <div *ngIf="statusMessage" class="toast toast-success" role="status">{{ statusMessage }}</div>
+          </div>
 
-          <div class="editor-grid">
-            <div class="pane">
-              <label for="input-editor">{{ mode === 'csharp' ? 'Input (JSON)' : 'Input (' + mode.toUpperCase() + ')' }}</label>
+          <div id="formatter-editors" class="editor-grid" role="tabpanel" tabindex="0" [attr.aria-labelledby]="'mode-' + mode + '-tab'">
+            <section class="pane editor-card" aria-labelledby="input-editor-heading">
+              <div class="editor-card-header">
+                <label id="input-editor-heading" for="input-editor">{{ mode === 'csharp' ? 'Input JSON' : 'Input ' + mode.toUpperCase() }}</label>
+                <span class="editor-stats">{{ inputLineCount }} lines <span aria-hidden="true">·</span> {{ inputText.length }} chars</span>
+              </div>
               <textarea
                 id="input-editor"
                 [(ngModel)]="inputText"
@@ -86,17 +132,68 @@ import { DeveloperToolsComponent } from './developer-tools.component';
                     ? 'Paste your SQL query here...'
                     : 'Paste your JSON here...'"
                 spellcheck="false"></textarea>
-            </div>
+            </section>
 
-            <div class="pane">
-              <label for="output-editor">{{ mode === 'csharp' ? 'Generated C# Classes (.NET)' : 'Formatted Output' }}</label>
+            <section class="pane editor-card" aria-labelledby="output-editor-heading">
+              <div class="editor-card-header">
+                <label id="output-editor-heading" for="output-editor">{{ mode === 'csharp' ? 'Generated C#' : 'Output ' + mode.toUpperCase() }}</label>
+                <div class="output-tools">
+                  <span class="editor-stats">{{ outputLineCount }} lines <span aria-hidden="true">·</span> {{ outputText.length }} chars</span>
+                  <button type="button" class="btn-icon" (click)="copyOutput()" [disabled]="!outputText" aria-label="Copy output" title="Copy output">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                    <span>{{ copyText === 'Copied!' ? 'Copied' : 'Copy' }}</span>
+                  </button>
+                  <button type="button" class="btn-icon" (click)="downloadOutput()" [disabled]="!outputText" aria-label="Download output" title="Download output">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span>Download</span>
+                  </button>
+                </div>
+              </div>
               <textarea
                 id="output-editor"
                 [value]="outputText"
                 readonly
                 [placeholder]="mode === 'csharp' ? 'Generated C# classes will appear here...' : mode === 'sql' ? 'Formatted SQL will appear here...' : 'Formatted JSON will appear here...'"
                 spellcheck="false"></textarea>
+            </section>
+          </div>
+        </section>
+
+        <section *ngIf="seoData.page === 'home'" class="popular-tools" aria-labelledby="popular-tools-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Built for your workflow</span>
+              <h2 id="popular-tools-heading">Popular Developer Tools</h2>
             </div>
+            <p class="section-intro">Free browser-based developer utilities. All tools run locally and no data is uploaded.</p>
+          </div>
+          <div class="tool-card-grid">
+            <article *ngFor="let tool of popularTools" class="tool-card">
+              <app-tool-icon class="tool-icon" [name]="tool.icon"></app-tool-icon>
+              <h3>{{ tool.title }}</h3>
+              <p>{{ tool.description }}</p>
+              <a class="card-action" [href]="tool.href">Open {{ tool.title }} <span aria-hidden="true">&rarr;</span></a>
+            </article>
+          </div>
+          <section class="tools-cta" aria-labelledby="tools-cta-heading">
+            <h2 id="tools-cta-heading">More Free Developer Tools</h2>
+            <p>Explore a growing collection of free utilities designed for developers, API testers, database administrators, and .NET engineers. Every tool runs entirely in your browser to protect your privacy.</p>
+            <a class="btn-primary" href="https://format.bivzy.com/developer-tools">Browse All Developer Tools</a>
+          </section>
+        </section>
+
+        <section *ngIf="seoData.page === 'home'" class="trust-section" aria-labelledby="trust-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Your tools, your data</span>
+              <h2 id="trust-heading">Why Developers Choose Bivzy Format</h2>
+            </div>
+          </div>
+          <div class="trust-grid">
+            <article class="trust-card"><span aria-hidden="true">01</span><h3>Privacy First</h3><p>All processing runs locally in your browser.</p></article>
+            <article class="trust-card"><span aria-hidden="true">02</span><h3>Fast Performance</h3><p>Get instant results without waiting on a server.</p></article>
+            <article class="trust-card"><span aria-hidden="true">03</span><h3>Modern Developer Experience</h3><p>Built for .NET, Angular and API developers.</p></article>
+            <article class="trust-card"><span aria-hidden="true">04</span><h3>Free Forever</h3><p>Useful tools with no paid plans required.</p></article>
           </div>
         </section>
 
@@ -150,87 +247,46 @@ import { DeveloperToolsComponent } from './developer-tools.component';
 
         <section class="related-tools" aria-labelledby="related-tools-heading">
           <h2 id="related-tools-heading">Related Tools</h2>
-          <ul>
-            <li><a href="/json-formatter">Free JSON Formatter and Beautifier</a></li>
-            <li><a href="/sql-formatter">Free SQL Formatter and Beautifier</a></li>
-            <li><a href="/json-to-csharp">JSON to C# Class Converter</a></li>
-            <li><a href="/developer-tools">Free Online Developer Tools</a></li>
-          </ul>
+          <nav aria-label="Related tools">
+            <a href="/json-formatter">JSON Formatter</a>
+            <a href="/sql-formatter">SQL Formatter</a>
+            <a href="/json-to-csharp">JSON to C#</a>
+            <a href="/developer-tools#jwt-decoder">JWT Decoder</a>
+            <a href="/developer-tools#guid-generator">GUID Generator</a>
+          </nav>
         </section>
       </main>
 
-      <footer>
-        <p>Bivzy Format - free, private, browser-based developer tools.</p>
-        <nav aria-label="Formatter pages">
-          <a href="/">Home</a>
-          <a href="/json-formatter">JSON Formatter</a>
-          <a href="/sql-formatter">SQL Formatter</a>
-          <a href="/json-to-csharp">JSON to C# Converter</a>
-          <a href="/developer-tools">Developer Tools</a>
-        </nav>
+      <footer class="site-footer">
+        <div class="footer-columns">
+          <section aria-labelledby="footer-tools-heading">
+            <h2 id="footer-tools-heading">Developer Tools</h2>
+            <a href="/json-formatter">JSON Formatter</a>
+            <a href="/sql-formatter">SQL Formatter</a>
+            <a href="/json-to-csharp">JSON to C#</a>
+            <a href="/developer-tools#jwt-decoder">JWT Decoder</a>
+          </section>
+          <section aria-labelledby="footer-products-heading">
+            <h2 id="footer-products-heading">Products</h2>
+            <a href="/">Bivzy Format</a>
+            <a href="https://invoice.bivzy.com">Bivzy Invoice</a>
+            <a href="https://hooks.bivzy.com">Bivzy Hooks</a>
+          </section>
+          <section aria-labelledby="footer-resources-heading">
+            <h2 id="footer-resources-heading">Resources</h2>
+            <a href="/developer-tools">Developer Tools</a>
+            <a href="https://bivzy.com/blog.html">Blog</a>
+            <a href="https://bivzy.com/contact.html">Contact</a>
+          </section>
+        </div>
+        <div class="footer-bottom">
+          <a class="logo" href="/">Bivzy <span>Format</span></a>
+          <p>Built with .NET, Angular and PostgreSQL.</p>
+        </div>
       </footer>
       <router-outlet></router-outlet>
     </div>
   `,
-  styles: [`
-    :host { display: block; min-height: 100vh; background: #0a0a0a; color: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 40px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #222; flex-wrap: wrap; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo { font-size: 1.4rem; font-weight: 700; color: #ff9800; }
-    .badge { font-size: 0.75rem; background: #1a1a1a; border: 1px solid #333; color: #aaa; padding: 4px 10px; border-radius: 20px; }
-    nav a { color: #ccc; text-decoration: none; margin-left: 18px; font-size: 0.9rem; }
-    nav a:hover { color: #ff9800; }
-    main { display: block; }
-    .breadcrumbs ol { display: flex; gap: 8px; list-style: none; padding: 0; margin: 18px 0 0; color: #aaa; font-size: 0.85rem; }
-    .breadcrumbs li + li::before { content: "/"; margin-right: 8px; color: #666; }
-    .breadcrumbs a, footer a, .related-tools a { color: #ffb74d; }
-    .page-title { color: #f5f5f5; font-size: 1.8rem; line-height: 1.3; margin: 16px 0 24px; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; flex-wrap: wrap; gap: 12px; }
-    .mode-switch button { background: #141414; color: #aaa; border: 1px solid #333; padding: 8px 18px; cursor: pointer; font-weight: 600; }
-    .mode-switch button:first-child { border-radius: 6px 0 0 6px; }
-    .mode-switch button:last-child { border-radius: 0 6px 6px 0; }
-    .mode-switch button.active { background: #ff9800; color: #000; border-color: #ff9800; }
-    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #ccc; margin-right: 6px; cursor: pointer; }
-    .actions button { padding: 8px 14px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; }
-    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(255, 152, 0, 0.45); outline-offset: 2px; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: #ff9800; color: #000; }
-    .btn-primary:hover { background: #e68900; }
-    .btn-secondary { background: #1e1e1e; color: #eee; border: 1px solid #333 !important; }
-    .btn-secondary:hover { border-color: #ff9800 !important; }
-    .btn-danger { background: #2a1212; color: #ff6b6b; border: 1px solid #5c2222 !important; }
-    .error-banner { background: #2b1111; border: 1px solid #ff4d4d; color: #ff9999; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-family: monospace; }
-    .status-banner { background: #102414; border: 1px solid #3a7a43; color: #9edaa5; padding: 10px 16px; border-radius: 6px; margin-bottom: 16px; }
-    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .seo-content, .related-tools { margin-top: 40px; padding-top: 24px; border-top: 1px solid #222; color: #ccc; line-height: 1.7; }
-    .seo-content h2, .related-tools h2 { color: #f5f5f5; font-size: 1.5rem; }
-    .seo-content ul, .seo-content ol, .related-tools ul { padding-left: 24px; }
-    .faq-item { margin: 16px 0; }
-    .faq-item h3 { color: #f5f5f5; font-size: 1.05rem; margin-bottom: 4px; }
-    footer { border-top: 1px solid #222; margin-top: 40px; padding: 20px 0; color: #aaa; font-size: 0.9rem; }
-    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-    footer nav a { margin-left: 0; }
-    @media (max-width: 768px) {
-      .container { padding: 0 12px 24px; }
-      header { align-items: flex-start; }
-      nav { width: 100%; display: flex; flex-wrap: wrap; }
-      nav a { margin: 0 18px 0 0; }
-      .toolbar { align-items: stretch; }
-      .mode-switch, .actions { width: 100%; }
-      .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); }
-      .mode-switch button { padding: 8px 6px; }
-      .actions { align-items: center; }
-      .actions button { flex: 1 1 auto; }
-      .editor-grid { grid-template-columns: 1fr; }
-      textarea { height: 360px; }
-    }
-    .pane { display: flex; flex-direction: column; }
-    .pane > label { font-size: 0.85rem; color: #999; margin-bottom: 8px; font-weight: 600; }
-    textarea { height: 520px; background: #121212; color: #e5e5e5; border: 1px solid #2a2a2a; border-radius: 8px; padding: 14px; font-family: "Fira Code", Consolas, monospace; font-size: 0.92rem; line-height: 1.5; resize: vertical; }
-    textarea:focus { outline: none; border-color: #ff9800; }
-  `]
 })
 export class App implements OnInit {
   private readonly router = inject(Router);
@@ -244,8 +300,31 @@ export class App implements OnInit {
   errorMessage = '';
   statusMessage = '';
   copyText = 'Copy Output';
+  isProcessing = false;
+  isMenuOpen = false;
   useJsonPropertyName = true;
   private csharpClassNames = new Set<string>();
+  readonly popularTools: { title: string; icon: ToolIconName; description: string; href: string }[] = [
+    { title: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally while inspecting API authentication tokens.', href: 'https://format.bivzy.com/developer-tools#jwt-decoder' },
+    { title: 'GUID Generator', icon: 'guid', description: 'Generate random GUIDs and UUIDs for .NET, SQL Server and distributed applications.', href: 'https://format.bivzy.com/developer-tools#guid-generator' },
+    { title: 'Base64 Encoder', icon: 'base64', description: 'Encode and decode Base64 strings directly in your browser.', href: 'https://format.bivzy.com/developer-tools#base64' },
+    { title: 'Password Generator', icon: 'password', description: 'Generate secure passwords with configurable length and complexity.', href: 'https://format.bivzy.com/developer-tools#password-generator' },
+    { title: 'QR Code Generator', icon: 'qr', description: 'Generate QR codes for URLs, text and contact information.', href: 'https://format.bivzy.com/developer-tools#qr-code' },
+    { title: 'Unix Timestamp', icon: 'timestamp', description: 'Convert Unix timestamps to readable dates and convert dates back.', href: 'https://format.bivzy.com/developer-tools#unix-timestamp' },
+    { title: 'Regex Tester', icon: 'regex', description: 'Test regular expressions with clear, live matching results.', href: 'https://format.bivzy.com/developer-tools#regex-tester' }
+  ];
+
+  get inputLineCount(): number {
+    return this.lineCount(this.inputText);
+  }
+
+  get outputLineCount(): number {
+    return this.lineCount(this.outputText);
+  }
+
+  private lineCount(value: string): number {
+    return value ? value.split(/\r\n|\r|\n/).length : 0;
+  }
 
   ngOnInit(): void {
     this.updateRouteState();
@@ -255,6 +334,10 @@ export class App implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => this.updateRouteState());
+  }
+
+  closeMenu(): void {
+    this.isMenuOpen = false;
   }
 
   private updateRouteState(): void {
@@ -287,6 +370,7 @@ export class App implements OnInit {
     this.errorMessage = '';
     this.statusMessage = '';
     if (!this.inputText.trim()) return;
+    this.isProcessing = true;
     try {
       if (this.mode === 'json') {
         this.outputText = JSON.stringify(JSON.parse(this.inputText), null, 2);
@@ -295,8 +379,12 @@ export class App implements OnInit {
         const formatted = formatSql(this.inputText, { language: 'tsql' });
         this.outputText = formatted.trim() ? formatted : this.inputText.trim();
       }
-    } catch (err: any) {
-      this.errorMessage = `Syntax Error: ${err.message}`;
+      this.statusMessage = 'Formatting complete.';
+    } catch (error) {
+      this.outputText = '';
+      this.errorMessage = `Syntax Error: ${this.getErrorMessage(error)}`;
+    } finally {
+      this.isProcessing = false;
     }
   }
 
@@ -310,8 +398,10 @@ export class App implements OnInit {
       } else if (this.mode === 'sql') {
         this.outputText = this.minifySql(this.inputText);
       }
-    } catch (err: any) {
-      this.errorMessage = `Syntax Error: ${err.message}`;
+      this.statusMessage = 'Minification complete.';
+    } catch (error) {
+      this.outputText = '';
+      this.errorMessage = `Syntax Error: ${this.getErrorMessage(error)}`;
     }
   }
 
@@ -335,8 +425,9 @@ export class App implements OnInit {
         ? 'using System;\nusing System.Collections.Generic;\nusing System.Text.Json.Serialization;\n\n'
         : 'using System;\nusing System.Collections.Generic;\n\n';
       this.outputText = header + classes.reverse().join('\n\n');
-    } catch (err: any) {
-      this.errorMessage = `Invalid JSON: ${err.message}`;
+      this.statusMessage = 'C# classes generated.';
+    } catch (error) {
+      this.errorMessage = `Invalid JSON: ${this.getErrorMessage(error)}`;
     }
   }
 
@@ -519,6 +610,8 @@ export class App implements OnInit {
 
   async copyOutput() {
     if (!this.outputText) return;
+    this.errorMessage = '';
+    this.statusMessage = '';
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(this.outputText);
@@ -529,13 +622,20 @@ export class App implements OnInit {
         temporary.style.opacity = '0';
         document.body.appendChild(temporary);
         temporary.select();
-        document.execCommand('copy');
-        temporary.remove();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } finally {
+          temporary.remove();
+        }
+        if (!copied) throw new Error('Clipboard access was denied.');
+      } else {
+        throw new Error('Clipboard access is unavailable.');
       }
       this.copyText = 'Copied!';
       this.statusMessage = 'Output copied to clipboard.';
-    } catch {
-      this.errorMessage = 'Could not copy the output. Select the output text and copy it manually.';
+    } catch (error) {
+      this.errorMessage = `Could not copy the output: ${this.getErrorMessage(error)}`;
     }
   }
 
@@ -569,6 +669,10 @@ export class App implements OnInit {
     this.errorMessage = '';
     this.statusMessage = '';
     this.copyText = 'Copy Output';
+  }
+
+  private getErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : 'Unknown error.';
   }
 
   private toPascalCase(str: string): string {

@@ -13,6 +13,9 @@
     <loc>https://format.bivzy.com/json-to-csharp</loc>
   </url>
   <url>
+    <loc>https://format.bivzy.com/json-validator</loc>
+  </url>
+  <url>
     <loc>https://format.bivzy.com/developer-tools</loc>
   </url>
 </urlset>

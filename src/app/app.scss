@@ -117,6 +117,15 @@ a {
   color: var(--orange-light);
 }
 
+.site-nav a.header-resource {
+  color: #9298a0;
+  font-size: 0.84rem;
+}
+
+.site-nav a.header-resource:hover {
+  color: var(--orange-light);
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -188,13 +197,13 @@ a {
 
 .hero {
   max-width: 940px;
-  margin: 56px auto 42px;
+  margin: 22px auto 24px;
   text-align: center;
 }
 
 .eyebrow {
   display: inline-block;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   color: var(--orange-light);
   font-size: 0.76rem;
   font-weight: 750;
@@ -203,10 +212,10 @@ a {
 }
 
 .hero h1 {
-  max-width: 900px;
+  max-width: 850px;
   margin: 0 auto;
   color: var(--text);
-  font-size: clamp(2.15rem, 5vw, 3.8rem);
+  font-size: clamp(2rem, 4vw, 3.35rem);
   font-weight: 720;
   letter-spacing: -0.055em;
   line-height: 1.1;
@@ -214,18 +223,26 @@ a {
 
 .hero > p {
   max-width: 700px;
-  margin: 20px auto 0;
+  margin: 12px auto 0;
   color: #b5b9c0;
-  font-size: clamp(1rem, 2vw, 1.15rem);
-  line-height: 1.7;
+  font-size: clamp(0.95rem, 1.7vw, 1.08rem);
+  line-height: 1.55;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 16px;
 }
 
 .feature-badges {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin: 24px 0 0;
+  gap: 8px;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -258,6 +275,7 @@ a {
 }
 
 .formatter {
+  scroll-margin-top: 92px;
   padding: 20px;
   border: 1px solid #292c31;
   border-radius: 16px;
@@ -301,17 +319,19 @@ a {
   font-size: 0.9rem;
   font-weight: 650;
   cursor: pointer;
-  transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
 .mode-switch button:hover {
   color: #fff;
-  background: #1b1d20;
+  background: #29231a;
+  transform: translateY(-1px);
 }
 
 .mode-switch button.active {
-  color: #fff;
-  background: #24211b;
+  color: #211405;
+  background: linear-gradient(135deg, #ffb74d, #ff9800);
+  box-shadow: 0 0 0 1px rgba(255, 183, 77, 0.58), 0 5px 20px rgba(255, 152, 0, 0.2);
 }
 
 .mode-switch button.active::after {
@@ -319,11 +339,15 @@ a {
   right: 12px;
   bottom: -5px;
   left: 12px;
-  height: 2px;
+  height: 3px;
   border-radius: 2px;
   background: var(--orange);
   box-shadow: 0 0 12px rgba(255, 152, 0, 0.6);
   content: "";
+}
+
+.mode-switch button.active .mode-symbol {
+  color: #402300;
 }
 
 .mode-symbol {
@@ -369,6 +393,13 @@ a {
   text-decoration: none;
   cursor: pointer;
   transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.btn-icon.is-copied {
+  border-color: rgba(255, 152, 0, 0.65);
+  color: #211405;
+  background: var(--orange-light);
+  box-shadow: 0 0 18px rgba(255, 152, 0, 0.2);
 }
 
 .actions button::after,
@@ -516,7 +547,7 @@ button:disabled {
 .editor-card textarea {
   display: block;
   width: 100%;
-  min-height: 390px;
+  min-height: clamp(390px, 50vh, 620px);
   flex: 1;
   padding: 17px;
   border: 0;
@@ -974,7 +1005,7 @@ button:disabled {
   }
 
   .hero {
-    margin-top: 42px;
+    margin-top: 18px;
   }
 
   .formatter-toolbar {
@@ -1016,15 +1047,28 @@ button:disabled {
   }
 
   .hero {
-    margin: 38px auto 30px;
+    margin: 16px auto 20px;
   }
 
   .hero h1 {
-    font-size: clamp(2rem, 9vw, 2.75rem);
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+  }
+
+  .hero-actions {
+    gap: 7px;
+    margin-top: 13px;
+  }
+
+  .hero-actions button {
+    flex: 1 1 30%;
+    min-width: 105px;
+    padding: 0 10px;
+    font-size: 0.79rem;
   }
 
   .feature-badges {
-    gap: 7px;
+    gap: 6px;
+    margin-top: 12px;
   }
 
   .feature-badges li {
@@ -1041,6 +1085,7 @@ button:disabled {
   .mode-switch {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
   }
 
   .mode-switch button {
@@ -1082,7 +1127,7 @@ button:disabled {
   }
 
   .editor-card textarea {
-    min-height: 280px;
+    min-height: 300px;
     padding: 13px;
     font-size: 0.82rem;
   }

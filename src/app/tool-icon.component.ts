@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-export type ToolIconName = 'jwt' | 'guid' | 'base64' | 'password' | 'qr' | 'timestamp' | 'regex';
+export type ToolIconName = 'json' | 'sql' | 'jwt' | 'guid' | 'base64' | 'password' | 'qr' | 'timestamp' | 'regex';
 
 @Component({
   selector: 'app-tool-icon',
@@ -9,6 +9,15 @@ export type ToolIconName = 'jwt' | 'guid' | 'base64' | 'password' | 'qr' | 'time
   imports: [CommonModule],
   template: `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" [ngSwitch]="name">
+      <g *ngSwitchCase="'json'">
+        <path d="M9 5H7a2 2 0 0 0-2 2v2a3 3 0 0 1-2 3 3 3 0 0 1 2 3v2a2 2 0 0 0 2 2h2m6-14h2a2 2 0 0 1 2 2v2a3 3 0 0 0 2 3 3 3 0 0 0-2 3v2a2 2 0 0 1-2 2h-2"/>
+        <circle cx="12" cy="9" r="1"/>
+        <circle cx="12" cy="15" r="1"/>
+      </g>
+      <g *ngSwitchCase="'sql'">
+        <ellipse cx="12" cy="5" rx="8" ry="3"/>
+        <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+      </g>
       <g *ngSwitchCase="'jwt'">
         <rect x="4" y="3" width="16" height="18" rx="3"/>
         <path d="M8 8h8M8 12h3"/>

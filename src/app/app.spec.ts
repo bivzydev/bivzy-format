@@ -32,8 +32,8 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.hero h1')?.textContent).toContain('Free Online JSON Formatter');
-    expect(compiled.querySelectorAll('.feature-badges li').length).toBe(4);
+    expect(compiled.querySelector('.hero h1')?.textContent).toContain('Format JSON, SQL & Generate C# Classes Instantly');
+    expect(compiled.querySelectorAll('.feature-badges li').length).toBe(5);
     expect(compiled.querySelectorAll('.tool-card').length).toBe(7);
     expect(compiled.querySelectorAll('.tool-card app-tool-icon').length).toBe(7);
     expect(compiled.querySelector('.tool-card a[href="https://format.bivzy.com/developer-tools#jwt-decoder"]')).toBeTruthy();
@@ -81,6 +81,46 @@ describe('App', () => {
     expect(csharpEditor.placeholder).toBe('Paste JSON to generate C# classes...');
   });
 
+  it('should activate the selected tool and focus the editor from a hero shortcut', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const shortcuts = fixture.nativeElement.querySelectorAll('.hero-actions button') as NodeListOf<HTMLButtonElement>;
+    shortcuts[1].click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.mode).toBe('sql');
+    expect(document.activeElement?.id).toBe('input-editor');
+  });
+
+  it('should support arrow-key navigation between formatter tabs', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const jsonTab = fixture.nativeElement.querySelector('#mode-json-tab') as HTMLButtonElement;
+    jsonTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.mode).toBe('sql');
+    expect(fixture.nativeElement.querySelector('#mode-sql-tab').getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement?.id).toBe('mode-sql-tab');
+  });
+
+  it('should load an example matching the selected tool and announce the action', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+
+    app.mode = 'sql';
+    app.pasteExample();
+    expect(app.inputText).toContain('SELECT u.Id');
+    expect(app.statusMessage).toContain('SQL example added');
+
+    app.mode = 'csharp';
+    app.pasteExample();
+    expect(JSON.parse(app.inputText).address.city).toBe('London');
+    expect(app.statusMessage).toContain('JSON for C# example added');
+  });
+
   it('should apply route-specific content and SEO metadata', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
@@ -95,6 +135,26 @@ describe('App', () => {
     expect(document.title).toBe('Free SQL Formatter & Beautifier Online | Bivzy Format');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/sql-formatter');
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Format and beautify SQL');
+  });
+
+  it('should expose JSON validation through an indexable internal route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/json-validator');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toBe('Free JSON Validator Online');
+    expect(compiled.querySelector('#input-editor')).toBeTruthy();
+    expect(compiled.querySelector('.toolbar-actions .btn-primary')?.textContent).toContain('Validate JSON');
+    expect(document.title).toBe('Free JSON Validator Online | Bivzy Format');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/json-validator');
+
+    fixture.componentInstance.inputText = '{"valid":true}';
+    await fixture.componentInstance.beautify();
+    expect(fixture.componentInstance.statusMessage).toBe('JSON validated successfully.');
   });
 
   it('should render the developer tools page with route-specific metadata', async () => {

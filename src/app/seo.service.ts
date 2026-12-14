@@ -27,10 +27,13 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:title', content: data.title });
     this.meta.updateTag({ property: 'og:description', content: data.description });
     this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
+    this.meta.updateTag({ property: 'og:image', content: `${SITE_URL}/Bivzy%20icon.jpg` });
+    this.meta.updateTag({ property: 'og:image:alt', content: 'Bivzy Format developer tools' });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary' });
     this.meta.updateTag({ name: 'twitter:title', content: data.title });
     this.meta.updateTag({ name: 'twitter:description', content: data.description });
     this.meta.updateTag({ name: 'twitter:url', content: canonicalUrl });
+    this.meta.updateTag({ name: 'twitter:image', content: `${SITE_URL}/Bivzy%20icon.jpg` });
 
     let canonical = this.document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {

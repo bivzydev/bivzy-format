@@ -18,6 +18,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender
   },
   {
+    path: 'json-validator',
+    renderMode: RenderMode.Prerender
+  },
+  {
     path: 'developer-tools',
     renderMode: RenderMode.Prerender
   },

@@ -36,11 +36,10 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 10-2 2 2 2m4 0 2-4"/></svg>
             <span>Developer Tools</span>
           </a>
+          <a class="header-resource" href="https://bivzy.com/blog.html" (click)="closeMenu()">Blog</a>
+          <a class="header-resource" href="https://bivzy.com/contact.html" (click)="closeMenu()">Feedback</a>
         </nav>
         <div class="header-actions">
-          <button class="github-placeholder" type="button" disabled aria-label="GitHub link coming soon" title="GitHub link coming soon">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.1-1.5 6.1-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6s-1.2-.4-3.8 1.4a13 13 0 0 0-6.9 0C5.4 1.1 4.2 1.5 4.2 1.5a4.8 4.8 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.1 6.4 6.1 6.7a3.4 3.4 0 0 0-.9 2.7V22"/></svg>
-          </button>
           <button class="menu-toggle" type="button" aria-controls="primary-navigation" [attr.aria-expanded]="isMenuOpen" (click)="isMenuOpen = !isMenuOpen" aria-label="Toggle navigation menu">
             <span></span><span></span><span></span>
           </button>
@@ -58,13 +57,12 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
         <section *ngIf="seoData.page === 'home'" class="hero" aria-labelledby="home-heading">
           <span class="eyebrow">Developer tools, without the overhead</span>
           <h1 id="home-heading">{{ seoData.h1 }}</h1>
-          <p>Fast, privacy-first developer tools that run entirely in your browser. No uploads. No tracking. No installation.</p>
-          <ul class="feature-badges" aria-label="Product benefits">
-            <li><span aria-hidden="true">✓</span> 100% Client Side</li>
-            <li><span aria-hidden="true">✓</span> Privacy First</li>
-            <li><span aria-hidden="true">✓</span> Fast Performance</li>
-            <li><span aria-hidden="true">✓</span> Free Forever</li>
-          </ul>
+          <p>Fast, privacy-first developer tools that run entirely in your browser. No uploads. No tracking.</p>
+          <div class="hero-actions" aria-label="Choose a tool">
+            <button type="button" class="btn-primary" (click)="activateTool('json')">JSON Formatter</button>
+            <button type="button" class="btn-secondary" (click)="activateTool('sql')">SQL Formatter</button>
+            <button type="button" class="btn-secondary" (click)="activateTool('csharp')">JSON to C#</button>
+          </div>
         </section>
 
         <h1 *ngIf="seoData.page !== 'home'" class="page-title">{{ seoData.h1 }}</h1>
@@ -76,16 +74,16 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 
         <app-developer-tools *ngIf="seoData.page === 'tools'"></app-developer-tools>
 
-        <section *ngIf="seoData.page !== 'tools'" class="formatter" aria-label="Online code formatter" [attr.aria-busy]="isProcessing">
+        <section *ngIf="seoData.page !== 'tools'" id="formatter" class="formatter" aria-label="Online code formatter" [attr.aria-busy]="isProcessing">
           <div class="formatter-toolbar">
             <div class="mode-switch" role="tablist" aria-label="Choose a formatter">
-              <button id="mode-json-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'json'" [class.active]="mode === 'json'" [disabled]="isProcessing" (click)="setMode('json')">
+              <button id="mode-json-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'json'" [attr.tabindex]="mode === 'json' ? 0 : -1" [class.active]="mode === 'json'" [disabled]="isProcessing" (click)="setMode('json')" (keydown)="onModeTabKeydown($event, 'json')">
                 <span class="mode-symbol" aria-hidden="true">&#123;&#125;</span><span>JSON</span>
               </button>
-              <button id="mode-sql-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'sql'" [class.active]="mode === 'sql'" [disabled]="isProcessing" (click)="setMode('sql')">
+              <button id="mode-sql-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'sql'" [attr.tabindex]="mode === 'sql' ? 0 : -1" [class.active]="mode === 'sql'" [disabled]="isProcessing" (click)="setMode('sql')" (keydown)="onModeTabKeydown($event, 'sql')">
                 <span class="mode-symbol sql-symbol" aria-hidden="true">SQL</span><span>SQL</span>
               </button>
-              <button id="mode-csharp-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'csharp'" [class.active]="mode === 'csharp'" [disabled]="isProcessing" (click)="setMode('csharp')">
+              <button id="mode-csharp-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'csharp'" [attr.tabindex]="mode === 'csharp' ? 0 : -1" [class.active]="mode === 'csharp'" [disabled]="isProcessing" (click)="setMode('csharp')" (keydown)="onModeTabKeydown($event, 'csharp')">
                 <span class="mode-symbol csharp-symbol" aria-hidden="true">C#</span><span>JSON to C#</span>
               </button>
             </div>
@@ -94,7 +92,7 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
               <ng-container *ngIf="mode !== 'csharp'">
                 <button type="button" class="btn-primary" [class.is-loading]="isProcessing" (click)="beautify()" [disabled]="isProcessing || !inputText.trim()">
                   <span *ngIf="isProcessing" class="spinner" aria-hidden="true"></span>
-                  {{ isProcessing ? 'Formatting...' : 'Format / Beautify' }}
+                  {{ isProcessing ? 'Formatting...' : seoData.page === 'validator' ? 'Validate JSON' : 'Format / Beautify' }}
                 </button>
                 <button type="button" class="btn-secondary" (click)="minify()" [disabled]="isProcessing || !inputText.trim()">Minify</button>
               </ng-container>
@@ -104,9 +102,10 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
                   <input type="checkbox" [(ngModel)]="useJsonPropertyName" (change)="convertToCSharp()">
                   Add [JsonPropertyName]
                 </label>
-                <button type="button" class="btn-primary" (click)="convertToCSharp()">Generate C# Classes</button>
+                <button type="button" class="btn-primary" (click)="convertToCSharp()" [disabled]="isProcessing || !inputText.trim()">Generate C# Classes</button>
               </ng-container>
 
+              <button type="button" class="btn-secondary" (click)="pasteExample()" [disabled]="isProcessing">Paste Example</button>
               <button type="button" class="btn-danger" (click)="clearAll()" [disabled]="isProcessing || (!inputText && !outputText)">Clear</button>
             </div>
           </div>
@@ -139,7 +138,7 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
                 <label id="output-editor-heading" for="output-editor">{{ mode === 'csharp' ? 'Generated C#' : 'Output ' + mode.toUpperCase() }}</label>
                 <div class="output-tools">
                   <span class="editor-stats">{{ outputLineCount }} lines <span aria-hidden="true">·</span> {{ outputText.length }} chars</span>
-                  <button type="button" class="btn-icon" (click)="copyOutput()" [disabled]="!outputText" aria-label="Copy output" title="Copy output">
+                  <button type="button" class="btn-icon" [class.is-copied]="copyText === 'Copied!'" (click)="copyOutput()" [disabled]="!outputText" [attr.aria-label]="copyText === 'Copied!' ? 'Copied output' : 'Copy output'" [attr.title]="copyText === 'Copied!' ? 'Copied output' : 'Copy output'">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
                     <span>{{ copyText === 'Copied!' ? 'Copied' : 'Copy' }}</span>
                   </button>
@@ -158,6 +157,14 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
             </section>
           </div>
         </section>
+
+        <ul *ngIf="seoData.page === 'home'" class="feature-badges" aria-label="Product benefits">
+          <li><span aria-hidden="true">✓</span> Runs in your browser</li>
+          <li><span aria-hidden="true">✓</span> No data uploaded</li>
+          <li><span aria-hidden="true">✓</span> Privacy First</li>
+          <li><span aria-hidden="true">✓</span> Fast Performance</li>
+          <li><span aria-hidden="true">✓</span> Free Forever</li>
+        </ul>
 
         <section *ngIf="seoData.page === 'home'" class="popular-tools" aria-labelledby="popular-tools-heading">
           <div class="section-heading">
@@ -306,12 +313,12 @@ export class App implements OnInit {
   useJsonPropertyName = true;
   private csharpClassNames = new Set<string>();
   readonly popularTools: { title: string; icon: ToolIconName; description: string; href: string }[] = [
+    { title: 'JSON Formatter', icon: 'json', description: 'Beautify and minify JSON while validating its syntax in your browser.', href: '/json-formatter' },
+    { title: 'SQL Formatter', icon: 'sql', description: 'Format SQL queries for clearer reading and easier maintenance.', href: '/sql-formatter' },
+    { title: 'JSON Validator', icon: 'json', description: 'Check JSON syntax and get a readable result with the JSON formatter.', href: '/json-validator' },
     { title: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally while inspecting API authentication tokens.', href: 'https://format.bivzy.com/developer-tools#jwt-decoder' },
     { title: 'GUID Generator', icon: 'guid', description: 'Generate random GUIDs and UUIDs for .NET, SQL Server and distributed applications.', href: 'https://format.bivzy.com/developer-tools#guid-generator' },
-    { title: 'Base64 Encoder', icon: 'base64', description: 'Encode and decode Base64 strings directly in your browser.', href: 'https://format.bivzy.com/developer-tools#base64' },
-    { title: 'Password Generator', icon: 'password', description: 'Generate secure passwords with configurable length and complexity.', href: 'https://format.bivzy.com/developer-tools#password-generator' },
-    { title: 'QR Code Generator', icon: 'qr', description: 'Generate QR codes for URLs, text and contact information.', href: 'https://format.bivzy.com/developer-tools#qr-code' },
-    { title: 'Unix Timestamp', icon: 'timestamp', description: 'Convert Unix timestamps to readable dates and convert dates back.', href: 'https://format.bivzy.com/developer-tools#unix-timestamp' },
+    { title: 'Base64 Encoder / Decoder', icon: 'base64', description: 'Encode or decode Base64 strings directly in your browser.', href: 'https://format.bivzy.com/developer-tools#base64' },
     { title: 'Regex Tester', icon: 'regex', description: 'Test regular expressions with clear, live matching results.', href: 'https://format.bivzy.com/developer-tools#regex-tester' }
   ];
 
@@ -359,6 +366,39 @@ export class App implements OnInit {
     this.outputText = '';
   }
 
+  onModeTabKeydown(event: KeyboardEvent, current: 'json' | 'sql' | 'csharp'): void {
+    const modes = ['json', 'sql', 'csharp'] as const;
+    const currentIndex = modes.indexOf(current);
+    let nextIndex = currentIndex;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % modes.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex + modes.length - 1) % modes.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = modes.length - 1;
+    else return;
+
+    event.preventDefault();
+    const nextMode = modes[nextIndex];
+    this.setMode(nextMode);
+    if (typeof document !== 'undefined') document.getElementById(`mode-${nextMode}-tab`)?.focus();
+  }
+
+  activateTool(selected: 'json' | 'sql' | 'csharp'): void {
+    this.setMode(selected);
+    if (typeof document === 'undefined') return;
+    document.getElementById('formatter')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    document.getElementById('input-editor')?.focus();
+  }
+
+  pasteExample(): void {
+    const examples = {
+      json: '{"name":"Ada Lovelace","role":"developer","active":true,"skills":["JSON","TypeScript"]}',
+      sql: 'SELECT u.Id, u.Name, u.Email FROM Users AS u WHERE u.IsActive = 1 ORDER BY u.Name;',
+      csharp: '{"id":42,"name":"Ada Lovelace","isActive":true,"address":{"city":"London","country":"UK"},"skills":["C#","JSON"]}'
+    };
+    this.onInputChange(examples[this.mode]);
+    this.statusMessage = `${this.mode === 'csharp' ? 'JSON for C#' : this.mode.toUpperCase()} example added.`;
+  }
+
   onInputChange(value: string) {
     this.inputText = value;
     this.outputText = '';
@@ -380,7 +420,9 @@ export class App implements OnInit {
         const formatted = formatSql(this.inputText, { language: 'tsql' });
         this.outputText = formatted.trim() ? formatted : this.inputText.trim();
       }
-      this.statusMessage = 'Formatting complete.';
+      this.statusMessage = this.seoData.page === 'validator'
+        ? 'JSON validated successfully.'
+        : `${this.mode === 'sql' ? 'SQL' : 'JSON'} formatted successfully.`;
     } catch (error) {
       this.outputText = '';
       this.errorMessage = `Syntax Error: ${this.getErrorMessage(error)}`;
@@ -400,7 +442,7 @@ export class App implements OnInit {
       } else if (this.mode === 'sql') {
         this.outputText = this.minifySql(this.inputText);
       }
-      this.statusMessage = 'Minification complete.';
+      this.statusMessage = `${this.mode === 'sql' ? 'SQL' : 'JSON'} minified successfully.`;
     } catch (error) {
       this.outputText = '';
       this.errorMessage = `Syntax Error: ${this.getErrorMessage(error)}`;
@@ -427,7 +469,7 @@ export class App implements OnInit {
         ? 'using System;\nusing System.Collections.Generic;\nusing System.Text.Json.Serialization;\n\n'
         : 'using System;\nusing System.Collections.Generic;\n\n';
       this.outputText = header + classes.reverse().join('\n\n');
-      this.statusMessage = 'C# classes generated.';
+      this.statusMessage = 'C# classes generated successfully.';
     } catch (error) {
       this.errorMessage = `Invalid JSON: ${this.getErrorMessage(error)}`;
     }

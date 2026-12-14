@@ -14,7 +14,7 @@ export interface SeoFaq {
   answer: string;
 }
 
-export type SeoPageKey = 'home' | 'json' | 'sql' | 'csharp' | 'tools';
+export type SeoPageKey = 'home' | 'json' | 'sql' | 'csharp' | 'validator' | 'tools';
 
 export interface SeoRouteData {
   title: string;
@@ -38,7 +38,7 @@ export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
   home: {
     title: 'JSON Formatter, SQL Formatter & JSON to C# Converter | Bivzy Format',
     description: 'Format, beautify and minify JSON and SQL code online. Convert JSON to C# classes instantly. Free, secure and browser-based. 100% client-side processing.',
-    h1: 'Free Online JSON Formatter, SQL Formatter and JSON to C# Converter',
+    h1: 'Format JSON, SQL & Generate C# Classes Instantly',
     mode: 'json',
     page: 'home',
     breadcrumbLabel: 'Home',
@@ -145,6 +145,28 @@ export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
       { question: 'Is it free to use?', answer: 'Yes, the JSON to C# converter is free to use.' }
     ]
   },
+  validator: {
+    title: 'Free JSON Validator Online | Bivzy Format',
+    description: 'Validate JSON syntax online for free, then format the result for easier reading. Private browser-based processing with no uploads.',
+    h1: 'Free JSON Validator Online',
+    mode: 'json',
+    page: 'validator',
+    breadcrumbLabel: 'JSON Validator',
+    introduction: 'Validate JSON syntax and inspect a readable, formatted result in your browser. Your data stays on your device and is never uploaded.',
+    benefitsHeading: 'JSON Validation Made Simple',
+    benefits: [
+      'Check JSON syntax as you format',
+      'See clear errors for invalid input',
+      'Keep API data private in your browser',
+      'Copy or download a formatted result'
+    ],
+    stepsHeading: 'How to Validate JSON',
+    steps: [
+      'Paste or enter JSON data.',
+      'Select Format / Beautify.',
+      'Review the formatted JSON or syntax error.'
+    ]
+  },
   tools: {
     title: 'Free Online Developer Tools | Bivzy Format',
     description: 'Decode JWTs, generate GUIDs and passwords, encode Base64, create QR codes, convert Unix timestamps, and test regular expressions privately in your browser.',
@@ -170,5 +192,6 @@ export const routes: Routes = [
   { path: 'json-formatter', component: SeoRouteMarker, data: SEO_PAGES.json },
   { path: 'sql-formatter', component: SeoRouteMarker, data: SEO_PAGES.sql },
   { path: 'json-to-csharp', component: SeoRouteMarker, data: SEO_PAGES.csharp },
+  { path: 'json-validator', component: SeoRouteMarker, data: SEO_PAGES.validator },
   { path: 'developer-tools', component: SeoRouteMarker, data: SEO_PAGES.tools }
 ];

@@ -57,8 +57,8 @@ export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
     whyText: 'Bivzy Format is designed for developers who frequently work with APIs, databases, and structured data. Whether you need to format JSON responses, organize SQL queries, or generate C# classes from JSON, the platform provides quick and reliable tools without requiring software installation.'
   },
   json: {
-    title: 'Free JSON Formatter & Beautifier Online | Bivzy Format',
-    description: 'Format, beautify and minify JSON online for free. Improve readability, debugging, and API analysis with private, browser-based processing.',
+    title: 'Free Online JSON Formatter | Bivzy Format',
+    description: 'Format, beautify, validate, and minify JSON online for free. Make API responses easier to read with private, browser-based processing and no uploads.',
     h1: 'JSON Formatter and Beautifier Online',
     mode: 'json',
     page: 'json',
@@ -86,8 +86,8 @@ export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
     ]
   },
   sql: {
-    title: 'Free SQL Formatter & Beautifier Online | Bivzy Format',
-    description: 'Format and beautify SQL queries online for free. Improve query readability and maintenance with private, browser-based processing.',
+    title: 'Free Online SQL Formatter | Bivzy Format',
+    description: 'Format and minify SQL queries online for free. Improve query readability with a fast SQL formatter that runs privately in your browser.',
     h1: 'SQL Formatter and Beautifier Online',
     mode: 'sql',
     page: 'sql',
@@ -117,8 +117,8 @@ export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
     ]
   },
   csharp: {
-    title: 'JSON to C# Class Converter Online | Bivzy Format',
-    description: 'Convert JSON samples into strongly typed C# classes online. Generate nested .NET models in your browser for free, with no uploads.',
+    title: 'JSON to C# Class Generator | Bivzy Format',
+    description: 'Generate C# classes from JSON samples, including nested objects and collections. Create .NET models for free with private, browser-based conversion.',
     h1: 'Convert JSON to C# Classes',
     mode: 'csharp',
     page: 'csharp',

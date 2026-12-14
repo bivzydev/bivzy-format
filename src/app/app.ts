@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
@@ -47,10 +47,10 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
       </header>
 
       <main>
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <nav *ngIf="seoData.page !== 'home'" class="breadcrumbs" aria-label="Breadcrumb">
           <ol>
             <li><a href="/">Home</a></li>
-            <li *ngIf="seoData.page !== 'home'" aria-current="page">{{ seoData.breadcrumbLabel }}</li>
+            <li aria-current="page">{{ seoData.breadcrumbLabel }}</li>
           </ol>
         </nav>
 
@@ -95,11 +95,11 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 
             <div class="actions toolbar-actions">
               <ng-container *ngIf="mode !== 'csharp'">
-                <button type="button" class="btn-primary" [class.is-loading]="isProcessing" (click)="beautify()" [disabled]="isProcessing || !inputText.trim()">
+                <button type="button" class="btn-primary" aria-keyshortcuts="Control+Enter" [class.is-loading]="isProcessing" (click)="beautify()" [disabled]="isProcessing || !inputText.trim()">
                   <span *ngIf="isProcessing" class="spinner" aria-hidden="true"></span>
                   {{ isProcessing ? 'Formatting...' : seoData.page === 'validator' ? 'Validate JSON' : 'Format / Beautify' }}
                 </button>
-                <button type="button" class="btn-secondary" (click)="minify()" [disabled]="isProcessing || !inputText.trim()">Minify</button>
+                <button type="button" class="btn-secondary" aria-keyshortcuts="Control+Shift+M" (click)="minify()" [disabled]="isProcessing || !inputText.trim()">Minify</button>
               </ng-container>
 
               <ng-container *ngIf="mode === 'csharp'">
@@ -110,9 +110,15 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
                 <button type="button" class="btn-primary" (click)="convertToCSharp()" [disabled]="isProcessing || !inputText.trim()">Generate C# Classes</button>
               </ng-container>
 
-              <button type="button" class="btn-secondary" (click)="pasteExample()" [disabled]="isProcessing">Paste Example</button>
-              <button type="button" class="btn-danger" (click)="clearAll()" [disabled]="isProcessing || (!inputText && !outputText)">Clear</button>
+              <button type="button" class="btn-tertiary" (click)="pasteExample()" [disabled]="isProcessing">Paste Example</button>
+              <button type="button" class="btn-danger" aria-keyshortcuts="Escape" (click)="clearAll()" [disabled]="isProcessing || (!inputText && !outputText)">Clear</button>
             </div>
+          </div>
+
+          <div class="shortcut-hints" aria-label="Keyboard shortcuts">
+            <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Format</span>
+            <span><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> Minify</span>
+            <span><kbd>Esc</kbd> Clear</span>
           </div>
 
           <div *ngIf="errorMessage || statusMessage" class="toast-region">
@@ -131,10 +137,10 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
                 [(ngModel)]="inputText"
                 (ngModelChange)="onInputChange($event)"
                 [placeholder]="mode === 'csharp'
-                  ? 'Paste JSON to generate C# classes...'
+                  ? 'Paste a JSON object, e.g. &#123;&quot;id&quot;: 42, &quot;name&quot;: &quot;Ada&quot;&#125;'
                   : mode === 'sql'
-                    ? 'Paste your SQL query here...'
-                    : 'Paste your JSON here...'"
+                    ? 'Paste a query, e.g. SELECT id, name FROM users WHERE active = 1;'
+                    : 'Paste JSON to format, e.g. &#123;&quot;name&quot;: &quot;Ada&quot;, &quot;active&quot;: true&#125;'"
                 spellcheck="false"></textarea>
             </section>
 
@@ -145,7 +151,7 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
                   <span class="editor-stats">{{ outputLineCount }} lines <span aria-hidden="true">·</span> {{ outputText.length }} chars</span>
                   <button type="button" class="btn-icon" [class.is-copied]="copyText === 'Copied!'" (click)="copyOutput()" [disabled]="!outputText" [attr.aria-label]="copyText === 'Copied!' ? 'Copied output' : 'Copy output'" [attr.title]="copyText === 'Copied!' ? 'Copied output' : 'Copy output'">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-                    <span>{{ copyText === 'Copied!' ? 'Copied' : 'Copy' }}</span>
+                    <span>{{ copyText === 'Copied!' ? 'Copied!' : 'Copy' }}</span>
                   </button>
                   <button type="button" class="btn-icon" (click)="downloadOutput()" [disabled]="!outputText" aria-label="Download output" title="Download output">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
@@ -157,18 +163,25 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
                 id="output-editor"
                 [value]="outputText"
                 readonly
-                [placeholder]="mode === 'csharp' ? 'Generated C# classes will appear here...' : mode === 'sql' ? 'Formatted SQL will appear here...' : 'Formatted JSON will appear here...'"
+                [placeholder]="mode === 'csharp' ? 'Generated C# classes will appear here after you select Generate C# Classes.' : mode === 'sql' ? 'Your formatted SQL will appear here after you select Format / Beautify.' : 'Your formatted JSON will appear here after you select Format / Beautify.'"
                 spellcheck="false"></textarea>
             </section>
           </div>
         </section>
 
+        <section *ngIf="seoData.page !== 'tools'" class="tool-stats" aria-label="Bivzy Format at a glance">
+          <article><strong>10+</strong><span>Tools</span></article>
+          <article><strong>100%</strong><span>Browser based</span></article>
+          <article><strong>No</strong><span>Data uploads</span></article>
+          <article><strong>Free</strong><span>Forever</span></article>
+        </section>
+
         <ul *ngIf="seoData.page === 'home'" class="feature-badges" aria-label="Product benefits">
-          <li><span aria-hidden="true">✓</span> Runs in your browser</li>
-          <li><span aria-hidden="true">✓</span> No data uploaded</li>
-          <li><span aria-hidden="true">✓</span> Privacy First</li>
-          <li><span aria-hidden="true">✓</span> Fast Performance</li>
-          <li><span aria-hidden="true">✓</span> Free Forever</li>
+          <li><span class="trust-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8 3 3 6-6"/></svg></span> Runs in your browser</li>
+          <li><span class="trust-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8 3 3 6-6"/></svg></span> No data uploaded</li>
+          <li><span class="trust-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8 3 3 6-6"/></svg></span> Privacy First</li>
+          <li><span class="trust-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8 3 3 6-6"/></svg></span> Fast Performance</li>
+          <li><span class="trust-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8 3 3 6-6"/></svg></span> Free Forever</li>
         </ul>
 
         <section *ngIf="seoData.page === 'home'" class="popular-tools" aria-labelledby="popular-tools-heading">
@@ -322,6 +335,7 @@ export class App implements OnInit {
   private readonly seoService = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
   seoData = SEO_PAGES.home;
   mode: 'json' | 'sql' | 'csharp' = 'json';
@@ -370,6 +384,9 @@ export class App implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => {
+      if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
+    });
     this.updateRouteState();
     this.router.events
       .pipe(
@@ -381,6 +398,24 @@ export class App implements OnInit {
 
   closeMenu(): void {
     this.isMenuOpen = false;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleFormatterShortcuts(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest?.('#formatter') || this.isProcessing) return;
+
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      if (this.mode === 'csharp') this.convertToCSharp();
+      else void this.beautify();
+    } else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'm') {
+      event.preventDefault();
+      if (this.mode !== 'csharp') this.minify();
+    } else if (event.key === 'Escape' && (this.inputText || this.outputText)) {
+      event.preventDefault();
+      this.clearAll();
+    }
   }
 
   private updateRouteState(): void {
@@ -397,7 +432,7 @@ export class App implements OnInit {
     this.mode = selected;
     this.errorMessage = '';
     this.statusMessage = '';
-    this.copyText = 'Copy Output';
+    this.resetCopyFeedback();
     this.outputText = '';
   }
 
@@ -439,7 +474,7 @@ export class App implements OnInit {
     this.outputText = '';
     this.errorMessage = '';
     this.statusMessage = '';
-    this.copyText = 'Copy Output';
+    this.resetCopyFeedback();
   }
 
   async beautify() {
@@ -713,6 +748,12 @@ export class App implements OnInit {
       }
       this.copyText = 'Copied!';
       this.statusMessage = 'Output copied to clipboard.';
+      if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
+      this.copyResetTimer = setTimeout(() => {
+        this.copyText = 'Copy Output';
+        this.copyResetTimer = null;
+        this.changeDetectorRef.markForCheck();
+      }, 1800);
     } catch (error) {
       this.errorMessage = `Could not copy the output: ${this.getErrorMessage(error)}`;
     } finally {
@@ -749,6 +790,12 @@ export class App implements OnInit {
     this.outputText = '';
     this.errorMessage = '';
     this.statusMessage = '';
+    this.resetCopyFeedback();
+  }
+
+  private resetCopyFeedback(): void {
+    if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
+    this.copyResetTimer = null;
     this.copyText = 'Copy Output';
   }
 

@@ -24,7 +24,7 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Bivzy Format');
     expect(compiled.textContent).toContain('Format / Beautify');
-    expect(compiled.querySelector('#input-editor')?.getAttribute('placeholder')).toBe('Paste your JSON here...');
+    expect(compiled.querySelector('#input-editor')?.getAttribute('placeholder')).toBe('Paste JSON to format, e.g. {"name": "Ada", "active": true}');
   });
 
   it('should render popular tool cards and the developer tools CTA on the homepage', () => {
@@ -39,6 +39,18 @@ describe('App', () => {
     expect(compiled.querySelector('.tool-card a[href="https://format.bivzy.com/developer-tools#jwt-decoder"]')).toBeTruthy();
     expect(compiled.textContent).toContain('More Free Developer Tools');
     expect(compiled.querySelector('.tools-cta a')?.getAttribute('href')).toBe('https://format.bivzy.com/developer-tools');
+  });
+
+  it('should omit a home-only breadcrumb and show formatter stats and shortcut hints', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.breadcrumbs')).toBeNull();
+    expect(compiled.querySelectorAll('.tool-stats article').length).toBe(4);
+    expect(compiled.querySelector('.tool-stats')?.textContent).toContain('100%');
+    expect(compiled.querySelector('.shortcut-hints')?.textContent).toContain('Ctrl');
+    expect(compiled.querySelector('.toolbar-actions .btn-tertiary')?.textContent).toContain('Paste Example');
   });
 
   it('should expose touch-friendly mobile navigation controls', () => {
@@ -71,14 +83,14 @@ describe('App', () => {
     sqlFixture.detectChanges();
     const sqlEditor = sqlFixture.nativeElement.querySelector('#input-editor') as HTMLTextAreaElement;
     const sqlOutput = sqlFixture.nativeElement.querySelector('#output-editor') as HTMLTextAreaElement;
-    expect(sqlEditor.placeholder).toBe('Paste your SQL query here...');
-    expect(sqlOutput.placeholder).toBe('Formatted SQL will appear here...');
+    expect(sqlEditor.placeholder).toBe('Paste a query, e.g. SELECT id, name FROM users WHERE active = 1;');
+    expect(sqlOutput.placeholder).toBe('Your formatted SQL will appear here after you select Format / Beautify.');
 
     const csharpFixture = TestBed.createComponent(App);
     csharpFixture.componentInstance.mode = 'csharp';
     csharpFixture.detectChanges();
     const csharpEditor = csharpFixture.nativeElement.querySelector('#input-editor') as HTMLTextAreaElement;
-    expect(csharpEditor.placeholder).toBe('Paste JSON to generate C# classes...');
+    expect(csharpEditor.placeholder).toBe('Paste a JSON object, e.g. {"id": 42, "name": "Ada"}');
   });
 
   it('should activate the selected tool and focus the editor from a hero shortcut', async () => {
@@ -106,6 +118,27 @@ describe('App', () => {
     expect(document.activeElement?.id).toBe('mode-sql-tab');
   });
 
+  it('should run format, minify, and clear from the documented keyboard shortcuts', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const app = fixture.componentInstance;
+    const editor = fixture.nativeElement.querySelector('#input-editor') as HTMLTextAreaElement;
+
+    editor.value = '{"name":"Ada"}';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    editor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+    await fixture.whenStable();
+    expect(app.outputText).toContain('\n  "name": "Ada"');
+
+    editor.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', ctrlKey: true, shiftKey: true, bubbles: true }));
+    expect(app.outputText).toBe('{"name":"Ada"}');
+
+    editor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(app.inputText).toBe('');
+    expect(app.outputText).toBe('');
+  });
+
   it('should load an example matching the selected tool and announce the action', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
@@ -131,10 +164,29 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toBe('SQL Formatter and Beautifier Online');
-    expect(compiled.querySelector('#input-editor')?.getAttribute('placeholder')).toBe('Paste your SQL query here...');
-    expect(document.title).toBe('Free SQL Formatter & Beautifier Online | Bivzy Format');
+    expect(compiled.querySelector('#input-editor')?.getAttribute('placeholder')).toBe('Paste a query, e.g. SELECT id, name FROM users WHERE active = 1;');
+    expect(document.title).toBe('Free Online SQL Formatter | Bivzy Format');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/sql-formatter');
-    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Format and beautify SQL');
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Format and minify SQL');
+  });
+
+  it('should set the requested titles and unique descriptions for JSON and C# routes', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/json-formatter');
+    fixture.detectChanges();
+    expect(document.title).toBe('Free Online JSON Formatter | Bivzy Format');
+    const jsonDescription = document.querySelector('meta[name="description"]')?.getAttribute('content');
+    expect(jsonDescription).toContain('Format, beautify, validate, and minify JSON');
+
+    await router.navigateByUrl('/json-to-csharp');
+    fixture.detectChanges();
+    expect(document.title).toBe('JSON to C# Class Generator | Bivzy Format');
+    const csharpDescription = document.querySelector('meta[name="description"]')?.getAttribute('content');
+    expect(csharpDescription).toContain('Generate C# classes from JSON samples');
+    expect(csharpDescription).not.toBe(jsonDescription);
   });
 
   it('should expose JSON validation through an indexable internal route', async () => {
@@ -190,6 +242,7 @@ describe('App', () => {
     app.inputText = '{"name":"Bivzy","active":true}';
     app.beautify();
     expect(app.outputText).toContain('\n  "name": "Bivzy"');
+    expect(app.statusMessage).toBe('JSON formatted successfully.');
     expect(app.errorMessage).toBe('');
   });
 

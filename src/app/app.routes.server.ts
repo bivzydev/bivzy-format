@@ -26,6 +26,42 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender
   },
   {
+    path: 'what-is-jwt',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'jwt-decoder',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'uuid-vs-guid',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'guid-generator',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'base64-encoder',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'password-generator',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'qr-code-generator',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'unix-timestamp-converter',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'regex-tester',
+    renderMode: RenderMode.Prerender
+  },
+  {
     path: '**',
     renderMode: RenderMode.Server
   }

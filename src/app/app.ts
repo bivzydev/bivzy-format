@@ -79,7 +79,7 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 
         <app-developer-tools *ngIf="seoData.page === 'tools'"></app-developer-tools>
 
-        <section *ngIf="seoData.page !== 'tools'" id="formatter" class="formatter" aria-label="Online code formatter" [attr.aria-busy]="isProcessing">
+        <section *ngIf="seoData.page !== 'tools' && seoData.page !== 'content'" id="formatter" class="formatter" aria-label="Online code formatter" [attr.aria-busy]="isProcessing">
           <div class="formatter-toolbar">
             <div class="mode-switch" role="tablist" aria-label="Choose a formatter">
               <button id="mode-json-tab" type="button" role="tab" aria-controls="formatter-editors" [attr.aria-selected]="mode === 'json'" [attr.tabindex]="mode === 'json' ? 0 : -1" [class.active]="mode === 'json'" [disabled]="isProcessing" (click)="setMode('json')" (keydown)="onModeTabKeydown($event, 'json')">
@@ -169,7 +169,7 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
           </div>
         </section>
 
-        <section *ngIf="seoData.page !== 'tools'" class="tool-stats" aria-label="Bivzy Format at a glance">
+        <section *ngIf="seoData.page !== 'tools' && seoData.page !== 'content'" class="tool-stats" aria-label="Bivzy Format at a glance">
           <article><strong>10+</strong><span>Tools</span></article>
           <article><strong>100%</strong><span>Browser based</span></article>
           <article><strong>No</strong><span>Data uploads</span></article>
@@ -225,6 +225,22 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
         <article *ngIf="seoData.page !== 'tools'" class="seo-content">
           <p>{{ seoData.introduction }}</p>
 
+          <ng-container *ngIf="seoData.sections as sections">
+            <section *ngFor="let section of sections">
+              <h2>{{ section.heading }}</h2>
+              <p *ngFor="let paragraph of section.paragraphs">{{ paragraph }}</p>
+              <ul *ngIf="section.items?.length">
+                <li *ngFor="let item of section.items">{{ item }}</li>
+              </ul>
+            </section>
+          </ng-container>
+
+          <section *ngIf="seoData.relatedToolHref" class="article-tool-cta">
+            <h2>Try the tool</h2>
+            <p>Use this browser-based developer utility with your own input.</p>
+            <a class="btn-primary" [href]="seoData.relatedToolHref">Open {{ seoData.breadcrumbLabel }} <span aria-hidden="true">&rarr;</span></a>
+          </section>
+
           <ng-container *ngIf="seoData.features as features">
             <section aria-labelledby="features-heading">
               <h2 id="features-heading">Features</h2>
@@ -270,6 +286,23 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
           </section>
         </article>
 
+        <section *ngIf="seoData.page === 'tools'" class="related-tools related-tools-directory" aria-labelledby="guides-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Learn and build</span>
+              <h2 id="guides-heading">Developer Tool Guides</h2>
+            </div>
+            <p class="section-intro">Practical explanations and how-to guides for the tools in this collection.</p>
+          </div>
+          <div class="related-tool-grid">
+            <article *ngFor="let guide of seoGuides" class="related-tool-card">
+              <h3>{{ guide.title }}</h3>
+              <p>{{ guide.description }}</p>
+              <a class="card-action" [href]="guide.href">Read Guide <span aria-hidden="true">&rarr;</span></a>
+            </article>
+          </div>
+        </section>
+
         <section *ngIf="seoData.page === 'tools'" class="related-tools related-tools-directory" aria-labelledby="related-tools-heading">
           <div class="section-heading">
             <div>
@@ -287,7 +320,22 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
           </div>
         </section>
 
-        <section *ngIf="seoData.page !== 'tools'" class="related-tools" aria-labelledby="related-tools-heading">
+        <section *ngIf="seoData.page === 'content' && seoData.relatedLinks?.length" class="related-tools related-tools-directory" aria-labelledby="related-content-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Continue learning</span>
+              <h2 id="related-content-heading">Related Guides</h2>
+            </div>
+          </div>
+          <div class="related-tool-grid">
+            <article *ngFor="let link of seoData.relatedLinks" class="related-tool-card">
+              <h3>{{ link.title }}</h3>
+              <a class="card-action" [href]="link.href">Read More <span aria-hidden="true">&rarr;</span></a>
+            </article>
+          </div>
+        </section>
+
+        <section *ngIf="seoData.page !== 'tools' && seoData.page !== 'content'" class="related-tools" aria-labelledby="related-tools-heading">
           <h2 id="related-tools-heading">Related Tools</h2>
           <nav aria-label="Related tools">
             <a href="/json-formatter">JSON Formatter</a>
@@ -337,7 +385,7 @@ export class App implements OnInit {
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
-  seoData = SEO_PAGES.home;
+  seoData: SeoRouteData = SEO_PAGES.home;
   mode: 'json' | 'sql' | 'csharp' = 'json';
   inputText = '';
   outputText = '';
@@ -369,6 +417,17 @@ export class App implements OnInit {
     { title: 'QR Code Generator', description: 'Create QR codes from URLs, text and contact details.', href: '/developer-tools#qr-code' },
     { title: 'Unix Timestamp Converter', description: 'Convert Unix timestamps to readable dates and back.', href: '/developer-tools#unix-timestamp' },
     { title: 'Regex Tester', description: 'Test regular expressions and inspect matching results.', href: '/developer-tools#regex-tester' }
+  ];
+  readonly seoGuides = [
+    { title: 'What Is a JWT?', description: 'Understand JWT structure, claims and the difference between decoding and verification.', href: '/what-is-jwt' },
+    { title: 'JWT Decoder Online', description: 'Learn how to inspect a JWT header and payload without treating decoded claims as verified.', href: '/jwt-decoder' },
+    { title: 'UUID vs GUID', description: 'Compare the terminology, common formats and version choices for UUIDs and GUIDs.', href: '/uuid-vs-guid' },
+    { title: 'Online GUID Generator', description: 'Generate random version 4 identifiers in your browser.', href: '/guid-generator' },
+    { title: 'Base64 Encoder & Decoder', description: 'Encode or decode text and learn why Base64 is not encryption.', href: '/base64-encoder' },
+    { title: 'Secure Password Generator', description: 'Choose a password length and character set with practical safety tips.', href: '/password-generator' },
+    { title: 'QR Code Generator', description: 'Create a downloadable QR code from a URL or text.', href: '/qr-code-generator' },
+    { title: 'Unix Timestamp Converter', description: 'Convert epoch timestamps and dates while accounting for seconds and milliseconds.', href: '/unix-timestamp-converter' },
+    { title: 'Regex Tester', description: 'Try regular expressions against sample text and review important edge cases.', href: '/regex-tester' }
   ];
 
   get inputLineCount(): number {

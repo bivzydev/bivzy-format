@@ -222,6 +222,14 @@ describe('App', () => {
     expect(compiled.textContent).toContain('JWT Decoder');
     expect(compiled.textContent).toContain('Regex Tester');
     expect(compiled.querySelectorAll('.featured-card app-tool-icon').length).toBe(3);
+    expect(Array.from(compiled.querySelectorAll('.featured-card a')).map(link => link.getAttribute('href'))).toEqual([
+      '/json-formatter',
+      '/sql-formatter',
+      '/json-to-csharp'
+    ]);
+    expect(compiled.textContent).toContain('Format, validate, and beautify JSON instantly in your browser.');
+    expect(compiled.textContent).toContain('Beautify and format SQL queries for improved readability.');
+    expect(compiled.textContent).toContain('Generate C# classes from JSON data automatically.');
     expect(compiled.querySelectorAll('.tool-category-group .directory-card app-tool-icon').length).toBe(7);
     expect(compiled.querySelectorAll('.related-tool-card').length).toBe(11);
     expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#password-generator"]')).toBeTruthy();
@@ -282,6 +290,33 @@ describe('App', () => {
     app.onInputChange('SELECT 1');
     expect(app.outputText).toBe('');
     expect(app.errorMessage).toBe('');
+  });
+
+  it('keeps Copy in the output panel, highlights it when ready, and confirms a successful copy', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.outputText = '{"ready":true}';
+    fixture.detectChanges();
+
+    const outputPanel = fixture.nativeElement.querySelector('.editor-card[aria-labelledby="output-editor-heading"]') as HTMLElement;
+    const copyButton = outputPanel.querySelector('.copy-output') as HTMLButtonElement;
+    expect(copyButton).toBeTruthy();
+    expect(copyButton.disabled).toBeFalse();
+    expect(copyButton.classList).toContain('copy-ready');
+
+    if (navigator.clipboard) {
+      spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    } else {
+      spyOn(document, 'execCommand').and.returnValue(true);
+    }
+
+    await app.copyOutput();
+    fixture.detectChanges();
+
+    expect(app.copyText).toBe('Copied!');
+    expect(app.statusMessage).toBe('Output copied to clipboard.');
+    expect(copyButton.classList).toContain('is-copied');
+    fixture.destroy();
   });
 
   it('should download the output with a mode-specific file name', () => {

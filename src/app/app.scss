@@ -458,6 +458,18 @@ a {
   box-shadow: 0 0 18px rgba(255, 152, 0, 0.2);
 }
 
+.btn-icon.copy-output.copy-ready {
+  border-color: rgba(255, 152, 0, 0.62);
+  color: #ffd08a;
+  background: rgba(255, 152, 0, 0.1);
+}
+
+.btn-icon.copy-output.copy-ready:hover:not(:disabled) {
+  border-color: #ffad2e;
+  color: #fff0d6;
+  background: rgba(255, 152, 0, 0.18);
+}
+
 .actions button::after,
 .btn-primary::after,
 .btn-secondary::after,

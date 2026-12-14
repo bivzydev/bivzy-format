@@ -11,7 +11,13 @@ interface DeveloperTool {
   icon: ToolIconName;
   description: string;
   category: ToolCategory;
-  featured?: boolean;
+}
+interface FeaturedTool {
+  label: string;
+  icon: ToolIconName;
+  description: string;
+  category: string;
+  href: string;
 }
 type Base64Action = 'encode' | 'decode';
 type TimestampUnit = 'seconds' | 'milliseconds';
@@ -24,7 +30,7 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
   template: `
     <section class="tool-suite" aria-label="Developer utilities">
       <section class="tool-stats" aria-label="Developer tools at a glance">
-        <div><strong>{{ tools.length }}+</strong><span>Tools</span></div>
+        <div><strong>{{ tools.length + featuredTools.length }}+</strong><span>Tools</span></div>
         <div><strong>100%</strong><span>Browser based</span></div>
         <div><strong>0</strong><span>Data uploads</span></div>
         <div><strong>Free</strong><span>Forever</span></div>
@@ -61,19 +67,19 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
             <span class="eyebrow">Start with a favorite</span>
             <h2 id="featured-tools-heading">Featured Tools</h2>
           </div>
-          <p>Popular utilities, ready to open.</p>
+          <p>Our core formatters and converters, ready to use.</p>
         </div>
         <div class="tool-directory-grid">
-          <article *ngFor="let tool of featuredTools" class="directory-card featured-card" [class.active]="activeTool === tool.id">
+          <article *ngFor="let tool of featuredTools" class="directory-card featured-card">
             <div class="tool-card-topline">
               <app-tool-icon class="tool-icon" [name]="tool.icon"></app-tool-icon>
               <span class="tool-category-badge">{{ tool.category }}</span>
             </div>
             <h3>{{ tool.label }}</h3>
             <p>{{ tool.description }}</p>
-            <button type="button" class="btn-primary" [attr.aria-pressed]="activeTool === tool.id" (click)="selectTool(tool.id)">
+            <a class="btn-primary" [href]="tool.href" [attr.aria-label]="'Open ' + tool.label">
               Open Tool <span aria-hidden="true">&rarr;</span>
-            </button>
+            </a>
           </article>
         </div>
       </section>
@@ -238,10 +244,33 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
 })
 export class DeveloperToolsComponent implements OnInit, OnDestroy {
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  readonly featuredTools: FeaturedTool[] = [
+    {
+      label: 'JSON Formatter',
+      icon: 'json',
+      description: 'Format, validate, and beautify JSON instantly in your browser.',
+      category: 'JSON',
+      href: '/json-formatter'
+    },
+    {
+      label: 'SQL Formatter',
+      icon: 'sql',
+      description: 'Beautify and format SQL queries for improved readability.',
+      category: 'SQL',
+      href: '/sql-formatter'
+    },
+    {
+      label: 'JSON to C#',
+      icon: 'csharp',
+      description: 'Generate C# classes from JSON data automatically.',
+      category: 'Converter',
+      href: '/json-to-csharp'
+    }
+  ];
   readonly tools: DeveloperTool[] = [
-    { id: 'jwt', label: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally without sending data to servers.', category: 'Security', featured: true },
-    { id: 'guid', label: 'GUID Generator', icon: 'guid', description: 'Generate secure, random GUIDs for .NET, SQL Server and distributed systems.', category: 'Utilities', featured: true },
-    { id: 'base64', label: 'Base64 Encoder / Decoder', icon: 'base64', description: 'Encode plain text or decode Base64 directly in your browser.', category: 'Encoding', featured: true },
+    { id: 'jwt', label: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally without sending data to servers.', category: 'Security' },
+    { id: 'guid', label: 'GUID Generator', icon: 'guid', description: 'Generate secure, random GUIDs for .NET, SQL Server and distributed systems.', category: 'Utilities' },
+    { id: 'base64', label: 'Base64 Encoder / Decoder', icon: 'base64', description: 'Encode plain text or decode Base64 directly in your browser.', category: 'Encoding' },
     { id: 'password', label: 'Password Generator', icon: 'password', description: 'Generate strong passwords with your choice of length and character sets.', category: 'Security' },
     { id: 'qr', label: 'QR Code Generator', icon: 'qr', description: 'Create a QR code from a URL, text or contact information.', category: 'Testing' },
     { id: 'timestamp', label: 'Unix Timestamp Converter', icon: 'timestamp', description: 'Convert Unix timestamps to readable dates and back again.', category: 'Utilities' },
@@ -291,10 +320,6 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
     return this.tools.filter(tool =>
       `${tool.label} ${tool.description} ${tool.category} ${tool.id}`.toLocaleLowerCase().includes(query)
     );
-  }
-
-  get featuredTools(): DeveloperTool[] {
-    return this.filteredTools.filter(tool => tool.featured);
   }
 
   get toolsByCategory(): { id: ToolCategory; label: string; tools: DeveloperTool[] }[] {

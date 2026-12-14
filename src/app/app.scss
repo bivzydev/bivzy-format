@@ -197,7 +197,7 @@ a {
 
 .hero {
   max-width: 940px;
-  margin: 22px auto 24px;
+  margin: 18px auto 20px;
   text-align: center;
 }
 
@@ -261,8 +261,62 @@ a {
 }
 
 .feature-badges li span {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  place-items: center;
+  border: 1px solid rgba(255, 183, 77, 0.42);
+  border-radius: 50%;
   color: var(--orange-light);
-  font-weight: 800;
+  background: rgba(255, 152, 0, 0.1);
+}
+
+.feature-badges .trust-check svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.tool-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+.tool-stats article {
+  display: flex;
+  min-height: 66px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid #303236;
+  border-radius: 10px;
+  background: linear-gradient(140deg, rgba(255, 152, 0, 0.07), transparent 70%), #111315;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.tool-stats article:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 152, 0, 0.48);
+  box-shadow: 0 8px 22px rgba(255, 152, 0, 0.07);
+}
+
+.tool-stats strong {
+  color: #ffc46d;
+  font-size: 1.05rem;
+  letter-spacing: -0.035em;
+}
+
+.tool-stats span {
+  color: #c1c5cb;
+  font-size: 0.8rem;
 }
 
 .page-title {
@@ -277,12 +331,13 @@ a {
 .formatter {
   scroll-margin-top: 92px;
   padding: 20px;
-  border: 1px solid #292c31;
+  border: 1px solid #303237;
   border-radius: 16px;
   background:
-    radial-gradient(ellipse at 50% 0, rgba(255, 152, 0, 0.055), transparent 55%),
-    #101113;
-  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.32);
+    radial-gradient(ellipse at 50% 0, rgba(255, 152, 0, 0.075), transparent 55%),
+    rgba(16, 17, 19, 0.94);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.28), 0 0 32px rgba(255, 152, 0, 0.025);
+  backdrop-filter: blur(14px);
 }
 
 .formatter-toolbar {
@@ -331,7 +386,7 @@ a {
 .mode-switch button.active {
   color: #211405;
   background: linear-gradient(135deg, #ffb74d, #ff9800);
-  box-shadow: 0 0 0 1px rgba(255, 183, 77, 0.58), 0 5px 20px rgba(255, 152, 0, 0.2);
+  box-shadow: 0 0 0 1px rgba(255, 183, 77, 0.68), 0 5px 22px rgba(255, 152, 0, 0.28);
 }
 
 .mode-switch button.active::after {
@@ -375,6 +430,7 @@ a {
 .actions button,
 .btn-primary,
 .btn-secondary,
+.btn-tertiary,
 .btn-danger,
 .btn-icon {
   position: relative;
@@ -405,6 +461,7 @@ a {
 .actions button::after,
 .btn-primary::after,
 .btn-secondary::after,
+.btn-tertiary::after,
 .btn-danger::after,
 .btn-icon::after {
   position: absolute;
@@ -420,6 +477,7 @@ a {
 .actions button:hover::after,
 .btn-primary:hover::after,
 .btn-secondary:hover::after,
+.btn-tertiary:hover::after,
 .btn-danger:hover::after,
 .btn-icon:hover::after {
   opacity: 1;
@@ -452,6 +510,18 @@ a {
   background: #1b1d20;
 }
 
+.btn-tertiary {
+  border-color: transparent;
+  color: #b7bbc2;
+  background: transparent;
+}
+
+.btn-tertiary:hover:not(:disabled) {
+  border-color: #3a3d42;
+  color: #f0f1f3;
+  background: rgba(255, 255, 255, 0.045);
+}
+
 .btn-secondary:hover:not(:disabled),
 .btn-icon:hover:not(:disabled) {
   border-color: #686d74;
@@ -472,6 +542,13 @@ a {
 button:disabled {
   opacity: 0.48;
   cursor: not-allowed;
+}
+
+.btn-icon:disabled {
+  border-color: #292c31;
+  color: #777d85;
+  background: #141618;
+  opacity: 0.78;
 }
 
 .checkbox-label {
@@ -500,7 +577,13 @@ button:disabled {
   border: 1px solid #292c31;
   border-radius: 12px;
   background: var(--surface);
-  box-shadow: 0 9px 28px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.editor-card:hover {
+  border-color: #3a3d42;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
 }
 
 .editor-card-header {
@@ -564,8 +647,38 @@ button:disabled {
   box-shadow: inset 0 0 0 1px rgba(255, 152, 0, 0.55);
 }
 
+.editor-card textarea:focus-visible {
+  outline: 2px solid rgba(255, 183, 77, 0.82);
+  outline-offset: -2px;
+}
+
 .editor-card textarea::placeholder {
-  color: #686e76;
+  color: #89909a;
+}
+
+.shortcut-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: -7px 0 14px;
+  color: #aeb3ba;
+  font-size: 0.74rem;
+}
+
+.shortcut-hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shortcut-hints kbd {
+  padding: 2px 6px;
+  border: 1px solid #3a3d42;
+  border-radius: 5px;
+  color: #d0d3d8;
+  background: #1a1c1f;
+  font: 0.7rem/1.35 "Fira Code", Consolas, monospace;
 }
 
 .toast-region {
@@ -855,6 +968,13 @@ button:disabled {
   border: 1px solid #292c31;
   border-radius: 12px;
   background: #111315;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.trust-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 152, 0, 0.45);
+  box-shadow: 0 9px 24px rgba(255, 152, 0, 0.06);
 }
 
 .trust-card > span {
@@ -1024,6 +1144,16 @@ button:disabled {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes copied-feedback {
+  0% { transform: scale(0.96); }
+  65% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.btn-icon.is-copied {
+  animation: copied-feedback 220ms ease-out;
+}
+
 @media (max-width: 1050px) {
   .site-header {
     gap: 12px;
@@ -1091,7 +1221,7 @@ button:disabled {
   }
 
   .hero {
-    margin-top: 18px;
+    margin-top: 15px;
   }
 
   .formatter-toolbar {
@@ -1133,7 +1263,7 @@ button:disabled {
   }
 
   .hero {
-    margin: 16px auto 20px;
+    margin: 14px auto 16px;
   }
 
   .hero h1 {
@@ -1155,6 +1285,25 @@ button:disabled {
   .feature-badges {
     gap: 6px;
     margin-top: 12px;
+  }
+
+  .tool-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tool-stats article {
+    min-height: 60px;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .tool-stats strong {
+    font-size: 0.96rem;
+  }
+
+  .tool-stats span {
+    font-size: 0.74rem;
   }
 
   .feature-badges li {
@@ -1188,6 +1337,16 @@ button:disabled {
 
   .actions button {
     flex: 1 1 42%;
+  }
+
+  .toolbar-actions button {
+    flex-basis: 100%;
+  }
+
+  .shortcut-hints {
+    gap: 7px 10px;
+    margin-top: -6px;
+    font-size: 0.7rem;
   }
 
   .checkbox-label {
@@ -1279,6 +1438,11 @@ button:disabled {
 
   .editor-stats {
     margin-right: auto;
+  }
+
+  .shortcut-hints {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

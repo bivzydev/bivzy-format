@@ -231,7 +231,9 @@ describe('App', () => {
     expect(compiled.textContent).toContain('Beautify and format SQL queries for improved readability.');
     expect(compiled.textContent).toContain('Generate C# classes from JSON data automatically.');
     expect(compiled.querySelectorAll('.tool-category-group .directory-card app-tool-icon').length).toBe(7);
-    expect(compiled.querySelectorAll('.related-tool-card').length).toBe(11);
+    expect(compiled.querySelectorAll('.related-tool-card').length).toBe(20);
+    expect(compiled.querySelector('.related-tool-card a[href="/what-is-jwt"]')).toBeTruthy();
+    expect(compiled.querySelector('.related-tool-card a[href="/regex-tester"]')).toBeTruthy();
     expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#password-generator"]')).toBeTruthy();
     expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#qr-code"]')).toBeTruthy();
     expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#unix-timestamp"]')).toBeTruthy();
@@ -241,6 +243,39 @@ describe('App', () => {
     expect(compiled.querySelector('.formatter')).toBeNull();
     expect(document.title).toBe('Free Online Developer Tools | JWT, GUID & Base64 | Bivzy Format');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/developer-tools');
+  });
+
+  it('should render indexable content for every developer tool guide', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+
+    const pages = [
+      { path: '/what-is-jwt', heading: 'What Is a JWT (JSON Web Token)?', toolHref: '/developer-tools#jwt-decoder' },
+      { path: '/jwt-decoder', heading: 'JWT Decoder Online', toolHref: '/developer-tools#jwt-decoder' },
+      { path: '/uuid-vs-guid', heading: "UUID vs GUID: What's the Difference?", toolHref: '/developer-tools#guid-generator' },
+      { path: '/guid-generator', heading: 'Online GUID & UUID Generator', toolHref: '/developer-tools#guid-generator' },
+      { path: '/base64-encoder', heading: 'Base64 Encoder & Decoder Online', toolHref: '/developer-tools#base64' },
+      { path: '/password-generator', heading: 'Secure Password Generator', toolHref: '/developer-tools#password-generator' },
+      { path: '/qr-code-generator', heading: 'QR Code Generator Online', toolHref: '/developer-tools#qr-code' },
+      { path: '/unix-timestamp-converter', heading: 'Unix Timestamp Converter', toolHref: '/developer-tools#unix-timestamp' },
+      { path: '/regex-tester', heading: 'Online Regular Expression Tester', toolHref: '/developer-tools#regex-tester' }
+    ];
+
+    for (const page of pages) {
+      await router.navigateByUrl(page.path);
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      expect(compiled.querySelector('h1')?.textContent).toBe(page.heading);
+      expect(compiled.querySelector('.formatter')).toBeNull();
+      expect(compiled.querySelector('.seo-content section h2')).toBeTruthy();
+      expect(compiled.querySelector('.article-tool-cta a')?.getAttribute('href')).toBe(page.toolHref);
+      expect(document.title).toContain('Bivzy Format');
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`https://format.bivzy.com${page.path}`);
+      expect(document.querySelector('meta[property="og:type"]')?.getAttribute('content')).toBe('article');
+      expect(JSON.parse(document.getElementById('app-structured-data')?.textContent ?? '{}')['@type']).toBe('Article');
+    }
   });
 
   it('should beautify JSON', () => {

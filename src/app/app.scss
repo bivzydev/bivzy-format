@@ -1034,6 +1034,18 @@ button:disabled {
   padding-left: 22px;
 }
 
+.article-tool-cta {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #34312b;
+  border-radius: 13px;
+  background: linear-gradient(110deg, rgba(255, 152, 0, 0.09), rgba(17, 18, 20, 0.9) 54%);
+}
+
+.article-tool-cta .btn-primary {
+  margin-top: 8px;
+}
+
 .faq-item {
   margin: 18px 0;
 }

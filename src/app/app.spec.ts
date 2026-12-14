@@ -169,12 +169,17 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toBe('Free Online Developer Tools');
     expect(compiled.textContent).toContain('JWT Decoder');
     expect(compiled.textContent).toContain('Regex Tester');
-    expect(compiled.querySelectorAll('.directory-card app-tool-icon').length).toBe(7);
-    expect(compiled.textContent).toContain('Free Developer Tools for .NET, Angular, SQL and API Development');
-    expect(compiled.querySelector('.related-tools a[href="/json-formatter"]')).toBeTruthy();
+    expect(compiled.querySelectorAll('.featured-card app-tool-icon').length).toBe(3);
+    expect(compiled.querySelectorAll('.tool-category-group .directory-card app-tool-icon').length).toBe(7);
+    expect(compiled.querySelectorAll('.related-tool-card').length).toBe(11);
+    expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#password-generator"]')).toBeTruthy();
+    expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#qr-code"]')).toBeTruthy();
+    expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#unix-timestamp"]')).toBeTruthy();
+    expect(compiled.textContent).toContain('Privacy-first browser-based utilities for developers');
+    expect(compiled.querySelector('.related-tool-card a[href="/json-formatter"]')).toBeTruthy();
     expect(compiled.querySelector('.footer-columns a[href="/developer-tools#jwt-decoder"]')).toBeTruthy();
     expect(compiled.querySelector('.formatter')).toBeNull();
-    expect(document.title).toBe('Free Online Developer Tools | Bivzy Format');
+    expect(document.title).toBe('Free Online Developer Tools | JWT, GUID & Base64 | Bivzy Format');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/developer-tools');
   });
 

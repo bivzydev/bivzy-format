@@ -149,9 +149,9 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
                 <label id="output-editor-heading" for="output-editor">{{ mode === 'csharp' ? 'Generated C#' : 'Output ' + mode.toUpperCase() }}</label>
                 <div class="output-tools">
                   <span class="editor-stats">{{ outputLineCount }} lines <span aria-hidden="true">·</span> {{ outputText.length }} chars</span>
-                  <button type="button" class="btn-icon" [class.is-copied]="copyText === 'Copied!'" (click)="copyOutput()" [disabled]="!outputText" [attr.aria-label]="copyText === 'Copied!' ? 'Copied output' : 'Copy output'" [attr.title]="copyText === 'Copied!' ? 'Copied output' : 'Copy output'">
+                  <button type="button" class="btn-icon copy-output" [class.copy-ready]="!!outputText" [class.is-copied]="copyText === 'Copied!'" (click)="copyOutput()" [disabled]="!outputText" [attr.aria-label]="copyText === 'Copied!' ? 'Copied output' : 'Copy output'" [attr.title]="copyText === 'Copied!' ? 'Copied output' : 'Copy output'">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-                    <span>{{ copyText === 'Copied!' ? 'Copied!' : 'Copy' }}</span>
+                    <span aria-live="polite">{{ copyText === 'Copied!' ? 'Copied!' : 'Copy' }}</span>
                   </button>
                   <button type="button" class="btn-icon" (click)="downloadOutput()" [disabled]="!outputText" aria-label="Download output" title="Download output">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>

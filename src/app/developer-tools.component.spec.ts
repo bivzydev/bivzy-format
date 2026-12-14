@@ -36,15 +36,18 @@ describe('DeveloperToolsComponent', () => {
     fixture.destroy();
   });
 
-  it('filters tools by name, description, and category while keeping featured tools first', () => {
-    expect(component.featuredTools.map(tool => tool.id)).toEqual(['jwt', 'guid', 'base64']);
+  it('features the primary tools and filters the utility directory', () => {
+    expect(component.featuredTools.map(tool => [tool.label, tool.href])).toEqual([
+      ['JSON Formatter', '/json-formatter'],
+      ['SQL Formatter', '/sql-formatter'],
+      ['JSON to C#', '/json-to-csharp']
+    ]);
 
     component.searchTerm = 'security';
     expect(component.filteredTools.map(tool => tool.id)).toEqual(['jwt', 'password']);
     expect(component.toolsByCategory.map(group => group.label)).toEqual(['Security']);
 
     component.searchTerm = 'regex';
-    expect(component.featuredTools).toEqual([]);
     expect(component.toolsByCategory[0].tools.map(tool => tool.id)).toEqual(['regex']);
   });
 

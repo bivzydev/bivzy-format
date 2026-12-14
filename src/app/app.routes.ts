@@ -169,13 +169,16 @@ export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
   },
   tools: {
     title: 'Free Online Developer Tools | JWT, GUID & Base64 | Bivzy Format',
-    description: 'Free online developer tools including JWT Decoder, GUID Generator, Base64 Encoder/Decoder, Password Generator, Regex Tester and Unix Timestamp Converter. No installation required.',
+    description: 'Free online developer tools including JSON Formatter, SQL Formatter, JSON to C# Converter, JWT Decoder, GUID Generator and more. No installation required.',
     h1: 'Free Online Developer Tools',
     mode: 'json',
     page: 'tools',
     breadcrumbLabel: 'Developer Tools',
     introduction: 'A collection of practical developer utilities that run entirely in your browser. Your input is not uploaded to a server.',
     features: [
+      'JSON formatter and beautifier',
+      'SQL formatter',
+      'JSON to C# class converter',
       'JWT decoder (decoding only; signatures are not verified)',
       'GUID generator using cryptographically secure randomness',
       'Base64 encoder and decoder',

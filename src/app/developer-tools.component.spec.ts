@@ -36,6 +36,47 @@ describe('DeveloperToolsComponent', () => {
     fixture.destroy();
   });
 
+  it('filters tools by name, description, and category while keeping featured tools first', () => {
+    expect(component.featuredTools.map(tool => tool.id)).toEqual(['jwt', 'guid', 'base64']);
+
+    component.searchTerm = 'security';
+    expect(component.filteredTools.map(tool => tool.id)).toEqual(['jwt', 'password']);
+    expect(component.toolsByCategory.map(group => group.label)).toEqual(['Security']);
+
+    component.searchTerm = 'regex';
+    expect(component.featuredTools).toEqual([]);
+    expect(component.toolsByCategory[0].tools.map(tool => tool.id)).toEqual(['regex']);
+  });
+
+  it('loads a sample JWT, decodes it locally, and clears the active tool', () => {
+    component.pasteExample();
+    expect(component.jwtInput).toContain('example-signature');
+
+    component.decodeJwt();
+
+    expect(JSON.parse(component.jwtPayload)).toEqual({ sub: 'demo-user', role: 'developer' });
+    expect(component.toolStatus).toContain('signature has not been verified');
+
+    component.clearActiveTool();
+    expect(component.jwtInput).toBe('');
+    expect(component.jwtHeader).toBe('');
+    expect(component.jwtPayload).toBe('');
+    expect(component.toolStatus).toBe('Tool cleared.');
+  });
+
+  it('runs the active tool with Ctrl+Enter and clears it with Escape', () => {
+    component.activeTool = 'base64';
+    component.base64Input = 'developer';
+
+    component.handleKeyboardShortcuts(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
+
+    expect(component.base64Output).toBe('ZGV2ZWxvcGVy');
+
+    component.handleKeyboardShortcuts(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(component.base64Input).toBe('');
+    expect(component.base64Output).toBe('');
+  });
+
   it('round-trips Unicode text through Base64', () => {
     component.base64Input = 'Bivzy 🚀';
     component.convertBase64();

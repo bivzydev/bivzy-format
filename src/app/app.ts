@@ -67,9 +67,14 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 
         <h1 *ngIf="seoData.page !== 'home'" class="page-title">{{ seoData.h1 }}</h1>
 
-        <section *ngIf="seoData.page === 'tools'" class="tools-seo-copy" aria-labelledby="tools-seo-heading">
-          <h2 id="tools-seo-heading">Free Developer Tools for .NET, Angular, SQL and API Development</h2>
-          <p>Bivzy Format provides a collection of free online developer tools that run entirely within your browser. Format JSON, beautify SQL, convert JSON to C# classes, decode JWT tokens, generate GUIDs, test regular expressions, convert Unix timestamps, generate secure passwords, and more. These tools are designed for developers, software engineers, API testers, and database professionals looking for fast and privacy-friendly utilities.</p>
+        <section *ngIf="seoData.page === 'tools'" class="tools-seo-copy" aria-label="Developer tools overview">
+          <p>Privacy-first browser-based utilities for developers, API engineers and software teams.</p>
+          <ul class="tools-trust-badges" aria-label="Developer tools benefits">
+            <li><span aria-hidden="true">✓</span> Runs locally</li>
+            <li><span aria-hidden="true">✓</span> No uploads</li>
+            <li><span aria-hidden="true">✓</span> Fast</li>
+            <li><span aria-hidden="true">✓</span> Free forever</li>
+          </ul>
         </section>
 
         <app-developer-tools *ngIf="seoData.page === 'tools'"></app-developer-tools>
@@ -204,7 +209,7 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
           </div>
         </section>
 
-        <article class="seo-content">
+        <article *ngIf="seoData.page !== 'tools'" class="seo-content">
           <p>{{ seoData.introduction }}</p>
 
           <ng-container *ngIf="seoData.features as features">
@@ -252,7 +257,24 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
           </section>
         </article>
 
-        <section class="related-tools" aria-labelledby="related-tools-heading">
+        <section *ngIf="seoData.page === 'tools'" class="related-tools related-tools-directory" aria-labelledby="related-tools-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Keep exploring</span>
+              <h2 id="related-tools-heading">Related Developer Tools</h2>
+            </div>
+            <p class="section-intro">More browser-based utilities for common development workflows.</p>
+          </div>
+          <div class="related-tool-grid">
+            <article *ngFor="let tool of relatedToolCards" class="related-tool-card">
+              <h3>{{ tool.title }}</h3>
+              <p>{{ tool.description }}</p>
+              <a class="card-action" [href]="tool.href">Open Tool <span aria-hidden="true">&rarr;</span></a>
+            </article>
+          </div>
+        </section>
+
+        <section *ngIf="seoData.page !== 'tools'" class="related-tools" aria-labelledby="related-tools-heading">
           <h2 id="related-tools-heading">Related Tools</h2>
           <nav aria-label="Related tools">
             <a href="/json-formatter">JSON Formatter</a>
@@ -320,6 +342,19 @@ export class App implements OnInit {
     { title: 'GUID Generator', icon: 'guid', description: 'Generate random GUIDs and UUIDs for .NET, SQL Server and distributed applications.', href: 'https://format.bivzy.com/developer-tools#guid-generator' },
     { title: 'Base64 Encoder / Decoder', icon: 'base64', description: 'Encode or decode Base64 strings directly in your browser.', href: 'https://format.bivzy.com/developer-tools#base64' },
     { title: 'Regex Tester', icon: 'regex', description: 'Test regular expressions with clear, live matching results.', href: 'https://format.bivzy.com/developer-tools#regex-tester' }
+  ];
+  readonly relatedToolCards = [
+    { title: 'JSON Formatter', description: 'Beautify and minify JSON while checking its syntax.', href: '/json-formatter' },
+    { title: 'SQL Formatter', description: 'Format SQL queries for clearer reading and maintenance.', href: '/sql-formatter' },
+    { title: 'JSON to C# Converter', description: 'Generate C# classes from a JSON sample.', href: '/json-to-csharp' },
+    { title: 'JSON Validator', description: 'Validate JSON syntax and review clear error feedback.', href: '/json-validator' },
+    { title: 'JWT Decoder', description: 'Inspect JWT headers and payloads locally.', href: '/developer-tools#jwt-decoder' },
+    { title: 'GUID Generator', description: 'Create cryptographically random version 4 GUIDs.', href: '/developer-tools#guid-generator' },
+    { title: 'Base64 Encoder / Decoder', description: 'Encode or decode text directly in your browser.', href: '/developer-tools#base64' },
+    { title: 'Password Generator', description: 'Generate strong passwords with customizable character sets.', href: '/developer-tools#password-generator' },
+    { title: 'QR Code Generator', description: 'Create QR codes from URLs, text and contact details.', href: '/developer-tools#qr-code' },
+    { title: 'Unix Timestamp Converter', description: 'Convert Unix timestamps to readable dates and back.', href: '/developer-tools#unix-timestamp' },
+    { title: 'Regex Tester', description: 'Test regular expressions and inspect matching results.', href: '/developer-tools#regex-tester' }
   ];
 
   get inputLineCount(): number {

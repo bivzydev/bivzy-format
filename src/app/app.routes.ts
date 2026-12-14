@@ -168,8 +168,8 @@ export const SEO_PAGES: Record<SeoPageKey, SeoRouteData> = {
     ]
   },
   tools: {
-    title: 'Free Online Developer Tools | Bivzy Format',
-    description: 'Decode JWTs, generate GUIDs and passwords, encode Base64, create QR codes, convert Unix timestamps, and test regular expressions privately in your browser.',
+    title: 'Free Online Developer Tools | JWT, GUID & Base64 | Bivzy Format',
+    description: 'Free online developer tools including JWT Decoder, GUID Generator, Base64 Encoder/Decoder, Password Generator, Regex Tester and Unix Timestamp Converter. No installation required.',
     h1: 'Free Online Developer Tools',
     mode: 'json',
     page: 'tools',

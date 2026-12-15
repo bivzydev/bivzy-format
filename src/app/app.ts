@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
+import { Router, RouterOutlet, RouterLink, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SEO_PAGES, SeoRouteData } from './app.routes';
@@ -12,7 +12,7 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet, DeveloperToolsComponent, ToolIconComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, DeveloperToolsComponent, ToolIconComponent],
   template: `
     <div class="container">
       <header class="site-header">
@@ -20,19 +20,19 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
           <a class="logo" href="/" aria-label="Bivzy Format home">Bivzy <span>Format</span></a>
         </div>
         <nav id="primary-navigation" class="site-nav" [class.is-open]="isMenuOpen" aria-label="Primary navigation">
-          <a href="/json-formatter" (click)="closeMenu()">
+          <a routerLink="/json-formatter" (click)="closeMenu()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
             <span>JSON Formatter</span>
           </a>
-          <a href="/sql-formatter" (click)="closeMenu()">
+          <a routerLink="/sql-formatter" (click)="closeMenu()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
             <span>SQL Formatter</span>
           </a>
-          <a href="/json-to-csharp" (click)="closeMenu()">
+          <a routerLink="/json-to-csharp" (click)="closeMenu()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
             <span>JSON to C#</span>
           </a>
-          <a href="/developer-tools" (click)="closeMenu()">
+          <a routerLink="/developer-tools" (click)="closeMenu()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 10-2 2 2 2m4 0 2-4"/></svg>
             <span>Developer Tools</span>
           </a>

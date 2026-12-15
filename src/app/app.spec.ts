@@ -66,6 +66,22 @@ describe('App', () => {
     expect(compiled.querySelector('.site-nav')?.classList.contains('is-open')).toBeTrue();
   });
 
+  it('should navigate between tool pages without reloading the page', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+
+    for (const path of ['/json-formatter', '/sql-formatter', '/json-to-csharp', '/developer-tools']) {
+      const link = fixture.nativeElement.querySelector(`.site-nav a[routerLink="${path}"]`) as HTMLAnchorElement;
+      link.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(router.url).toBe(path);
+    }
+  });
+
   it('should count editor lines and characters', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

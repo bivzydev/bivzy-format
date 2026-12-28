@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { SeoRouteData } from './app.routes';
+import { SeoRouteData } from './seo-pages';
 
 const SITE_URL = 'https://format.bivzy.com';
 

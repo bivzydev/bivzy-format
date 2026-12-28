@@ -1,27 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ToolIconComponent, ToolIconName } from './tool-icon.component';
-
-type ToolId = 'jwt' | 'guid' | 'base64' | 'password' | 'qr' | 'timestamp' | 'regex';
-type ToolCategory = 'Security' | 'Encoding' | 'Utilities' | 'Testing';
-interface DeveloperTool {
-  id: ToolId;
-  label: string;
-  icon: ToolIconName;
-  description: string;
-  category: ToolCategory;
-}
-interface FeaturedTool {
-  label: string;
-  icon: ToolIconName;
-  description: string;
-  category: string;
-  href: string;
-}
-type Base64Action = 'encode' | 'decode';
-type TimestampUnit = 'seconds' | 'milliseconds';
-type TimestampDirection = 'to-date' | 'to-timestamp';
+import { ToolIconComponent } from './tool-icon.component';
+import {
+  Base64Action,
+  DeveloperTool,
+  ToolCategory,
+  ToolId,
+  TimestampDirection,
+  TimestampUnit
+} from './models/developer-tool';
+import {
+  DEVELOPER_TOOL_CATEGORIES,
+  DEVELOPER_TOOLS,
+  FEATURED_DEVELOPER_TOOLS
+} from './data/developer-tools';
+import { DeveloperToolsService } from './services/developer-tools.service';
 
 @Component({
   selector: 'app-developer-tools',
@@ -244,44 +238,11 @@ type TimestampDirection = 'to-date' | 'to-timestamp';
 })
 export class DeveloperToolsComponent implements OnInit, OnDestroy {
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
-  readonly featuredTools: FeaturedTool[] = [
-    {
-      label: 'JSON Formatter',
-      icon: 'json',
-      description: 'Format, validate, and beautify JSON instantly in your browser.',
-      category: 'JSON',
-      href: '/json-formatter'
-    },
-    {
-      label: 'SQL Formatter',
-      icon: 'sql',
-      description: 'Beautify and format SQL queries for improved readability.',
-      category: 'SQL',
-      href: '/sql-formatter'
-    },
-    {
-      label: 'JSON to C#',
-      icon: 'csharp',
-      description: 'Generate C# classes from JSON data automatically.',
-      category: 'Converter',
-      href: '/json-to-csharp'
-    }
-  ];
-  readonly tools: DeveloperTool[] = [
-    { id: 'jwt', label: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally without sending data to servers.', category: 'Security' },
-    { id: 'guid', label: 'GUID Generator', icon: 'guid', description: 'Generate secure, random GUIDs for .NET, SQL Server and distributed systems.', category: 'Utilities' },
-    { id: 'base64', label: 'Base64 Encoder / Decoder', icon: 'base64', description: 'Encode plain text or decode Base64 directly in your browser.', category: 'Encoding' },
-    { id: 'password', label: 'Password Generator', icon: 'password', description: 'Generate strong passwords with your choice of length and character sets.', category: 'Security' },
-    { id: 'qr', label: 'QR Code Generator', icon: 'qr', description: 'Create a QR code from a URL, text or contact information.', category: 'Testing' },
-    { id: 'timestamp', label: 'Unix Timestamp Converter', icon: 'timestamp', description: 'Convert Unix timestamps to readable dates and back again.', category: 'Utilities' },
-    { id: 'regex', label: 'Regex Tester', icon: 'regex', description: 'Test regular expressions and inspect matching results.', category: 'Testing' }
-  ];
-  readonly categories: { id: ToolCategory; label: string }[] = [
-    { id: 'Security', label: 'Security' },
-    { id: 'Encoding', label: 'Encoding' },
-    { id: 'Utilities', label: 'Utilities' },
-    { id: 'Testing', label: 'Testing' }
-  ];
+  private readonly developerTools = inject(DeveloperToolsService);
+  readonly featuredTools = FEATURED_DEVELOPER_TOOLS;
+  readonly tools: DeveloperTool[] = DEVELOPER_TOOLS;
+  readonly categories: { id: ToolCategory; label: string }[] =
+    DEVELOPER_TOOL_CATEGORIES;
 
   activeTool: ToolId = 'jwt';
   searchTerm = '';
@@ -496,15 +457,10 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
     this.resetMessages();
     this.jwtHeader = '';
     this.jwtPayload = '';
-    const parts = this.jwtInput.trim().split('.');
-    if (parts.length !== 3 || !parts[0] || !parts[1]) {
-      this.toolError = 'Enter a compact JWT with three dot-separated parts and a non-empty header and payload.';
-      return;
-    }
-
     try {
-      this.jwtHeader = JSON.stringify(this.parseBase64UrlJson(parts[0]), null, 2);
-      this.jwtPayload = JSON.stringify(this.parseBase64UrlJson(parts[1]), null, 2);
+      const decoded = this.developerTools.decodeJwt(this.jwtInput);
+      this.jwtHeader = decoded.header;
+      this.jwtPayload = decoded.payload;
       this.toolStatus = 'Decoded locally. The signature has not been verified.';
     } catch (error) {
       this.toolError = `Could not decode the JWT header or payload: ${this.errorMessage(error)}`;
@@ -524,7 +480,7 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
     }
 
     try {
-      this.guidOutput = Array.from({ length: this.guidCount }, () => this.createGuid()).join('\n');
+      this.guidOutput = this.developerTools.generateGuids(this.guidCount);
     } catch (error) {
       this.toolError = `Could not generate GUIDs: ${this.errorMessage(error)}`;
     }
@@ -534,17 +490,9 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
     this.resetMessages();
     this.base64Output = '';
     try {
-      if (this.base64Action === 'encode') {
-        const bytes = new TextEncoder().encode(this.base64Input);
-        let binary = '';
-        for (const byte of bytes) binary += String.fromCharCode(byte);
-        this.base64Output = btoa(binary);
-      } else {
-        const normalized = this.base64Input.trim().replace(/-/g, '+').replace(/_/g, '/');
-        const binary = atob(normalized);
-        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-        this.base64Output = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-      }
+      this.base64Output = this.developerTools.convertBase64(
+        this.base64Input,
+        this.base64Action);
     } catch (error) {
       this.toolError = `Could not ${this.base64Action} this value: ${this.errorMessage(error)}`;
     }
@@ -562,32 +510,13 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const groups = [
-      this.includeLowercase ? 'abcdefghijklmnopqrstuvwxyz' : '',
-      this.includeUppercase ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '',
-      this.includeNumbers ? '0123456789' : '',
-      this.includeSymbols ? '!@#$%^&*()-_=+[]{};:,.<>?' : ''
-    ].filter(Boolean);
-    if (!groups.length) {
-      this.toolError = 'Select at least one character type.';
-      return;
-    }
-    if (this.passwordLength < groups.length) {
-      this.toolError = 'Password length must be at least the number of selected character types.';
-      return;
-    }
-
     try {
-      const alphabet = groups.join('');
-      const password = groups.map(group => group[this.secureRandomIndex(group.length)]);
-      while (password.length < this.passwordLength) {
-        password.push(alphabet[this.secureRandomIndex(alphabet.length)]);
-      }
-      for (let index = password.length - 1; index > 0; index--) {
-        const other = this.secureRandomIndex(index + 1);
-        [password[index], password[other]] = [password[other], password[index]];
-      }
-      this.passwordOutput = password.join('');
+      this.passwordOutput = this.developerTools.generatePassword(
+        this.passwordLength,
+        this.includeLowercase,
+        this.includeUppercase,
+        this.includeNumbers,
+        this.includeSymbols);
     } catch (error) {
       this.toolError = `Could not generate a secure password: ${this.errorMessage(error)}`;
     }
@@ -622,66 +551,25 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
   convertTimestamp(): void {
     this.resetMessages();
     this.timestampOutput = '';
-    if (this.timestampDirection === 'to-timestamp') {
-      if (!this.timestampDateInput) {
-        this.toolError = 'Choose a date and time to convert.';
-        return;
-      }
-      const milliseconds = new Date(this.timestampDateInput).getTime();
-      if (!Number.isFinite(milliseconds)) {
-        this.toolError = 'Enter a valid date and time.';
-        return;
-      }
-      this.timestampOutput = this.timestampUnit === 'seconds'
-        ? String(milliseconds / 1000)
-        : String(milliseconds);
-      return;
+    try {
+      this.timestampOutput = this.developerTools.convertTimestamp(
+        this.timestampDirection,
+        this.timestampUnit,
+        this.timestampInput,
+        this.timestampDateInput);
+    } catch (error) {
+      this.toolError = this.errorMessage(error);
     }
-    if (!this.timestampInput.trim()) {
-      this.toolError = 'Enter a Unix timestamp.';
-      return;
-    }
-    const value = Number(this.timestampInput);
-    if (!Number.isFinite(value)) {
-      this.toolError = 'Enter a valid numeric timestamp.';
-      return;
-    }
-    const milliseconds = this.timestampUnit === 'seconds' ? value * 1000 : value;
-    const date = new Date(milliseconds);
-    if (!Number.isFinite(date.getTime())) {
-      this.toolError = 'This timestamp is outside the supported date range.';
-      return;
-    }
-    this.timestampOutput = date.toISOString();
   }
 
   testRegex(): void {
     this.resetMessages();
     this.regexOutput = '';
     try {
-      const expression = new RegExp(this.regexPattern, this.regexFlags);
-      const matches: { match: string; index: number; groups: string[]; namedGroups?: Record<string, string> }[] = [];
-      let match: RegExpExecArray | null;
-      do {
-        match = expression.exec(this.regexInput);
-        if (!match) break;
-        matches.push({
-          match: match[0],
-          index: match.index,
-          groups: match.slice(1),
-          ...(match.groups ? { namedGroups: match.groups } : {})
-        });
-        if (!expression.global && !expression.sticky) break;
-        if (!match[0].length) {
-          if (expression.lastIndex >= this.regexInput.length) break;
-          const codePoint = this.regexInput.codePointAt(expression.lastIndex);
-          expression.lastIndex += codePoint !== undefined && codePoint > 0xffff ? 2 : 1;
-        }
-      } while (matches.length < 1000);
-
-      this.regexOutput = matches.length
-        ? JSON.stringify(matches, null, 2) + (matches.length === 1000 ? '\n... output capped at 1000 matches.' : '')
-        : 'No matches found.';
+      this.regexOutput = this.developerTools.testRegex(
+        this.regexPattern,
+        this.regexFlags,
+        this.regexInput);
     } catch (error) {
       this.toolError = `Invalid regular expression: ${this.errorMessage(error)}`;
     }
@@ -710,33 +598,6 @@ export class DeveloperToolsComponent implements OnInit, OnDestroy {
     } finally {
       this.changeDetectorRef.markForCheck();
     }
-  }
-
-  private parseBase64UrlJson(value: string): unknown {
-    const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
-    const binary = atob(padded);
-    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  }
-
-  private createGuid(): string {
-    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-  }
-
-  private secureRandomIndex(max: number): number {
-    const range = 0x100000000;
-    const limit = Math.floor(range / max) * max;
-    const value = new Uint32Array(1);
-    do {
-      crypto.getRandomValues(value);
-    } while (value[0] >= limit);
-    return value[0] % max;
   }
 
   private resetMessages(): void {

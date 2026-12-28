@@ -20,6 +20,13 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
+            "allowedCommonJsDependencies": [
+              "qrcode",
+              "dijkstrajs",
+              "pngjs",
+              "nearley",
+              "sql-formatter"
+            ],
             "assets": [
               {
                 "glob": "**/*",

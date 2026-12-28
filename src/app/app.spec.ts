@@ -54,9 +54,9 @@ describe('App', () => {
     expect(compiled.querySelectorAll('.feature-badges li').length).toBe(5);
     expect(compiled.querySelectorAll('.tool-card').length).toBe(7);
     expect(compiled.querySelectorAll('.tool-card app-tool-icon').length).toBe(7);
-    expect(compiled.querySelector('.tool-card a[href="https://format.bivzy.com/developer-tools#jwt-decoder"]')).toBeTruthy();
+    expect(compiled.querySelector('.tool-card a[href="https://tools.bivzy.com/jwt-decoder"]')).toBeTruthy();
     expect(compiled.textContent).toContain('More Free Developer Tools');
-    expect(compiled.querySelector('.tools-cta a')?.getAttribute('href')).toBe('https://format.bivzy.com/developer-tools');
+    expect(compiled.querySelector('.tools-cta a')?.getAttribute('href')).toBe('https://tools.bivzy.com/');
   });
 
   it('should omit a home-only breadcrumb and show formatter stats and shortcut hints', () => {
@@ -256,27 +256,28 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toBe('Free Online Developer Tools');
     expect(compiled.textContent).toContain('JWT Decoder');
     expect(compiled.textContent).toContain('Regex Tester');
-    expect(compiled.querySelectorAll('.featured-card app-tool-icon').length).toBe(3);
+    expect(compiled.querySelectorAll('.featured-card app-tool-icon').length).toBe(0);
     expect(Array.from(compiled.querySelectorAll('.featured-card a')).map(link => link.getAttribute('href'))).toEqual([
       '/json-formatter',
       '/sql-formatter',
       '/json-to-csharp'
     ]);
-    expect(compiled.textContent).toContain('Format, validate, and beautify JSON instantly in your browser.');
-    expect(compiled.textContent).toContain('Beautify and format SQL queries for improved readability.');
-    expect(compiled.textContent).toContain('Generate C# classes from JSON data automatically.');
-    expect(compiled.querySelectorAll('.tool-category-group .directory-card app-tool-icon').length).toBe(7);
+    expect(compiled.textContent).toContain('Format, validate, and beautify JSON in your browser.');
+    expect(compiled.textContent).toContain('Format SQL queries for improved readability.');
+    expect(compiled.textContent).toContain('Generate C# classes from a JSON sample.');
+    expect(compiled.querySelectorAll('.tool-category-group .directory-card app-tool-icon').length).toBe(0);
+    expect(compiled.querySelectorAll('.directory-card').length).toBe(10);
     expect(compiled.querySelectorAll('.related-tool-card').length).toBe(20);
     expect(compiled.querySelector('.related-tool-card a[href="/what-is-jwt"]')).toBeTruthy();
     expect(compiled.querySelector('.related-tool-card a[href="/regex-tester"]')).toBeTruthy();
-    expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#password-generator"]')).toBeTruthy();
-    expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#qr-code"]')).toBeTruthy();
-    expect(compiled.querySelector('.related-tool-card a[href="/developer-tools#unix-timestamp"]')).toBeTruthy();
+    expect(compiled.querySelector('.related-tool-card a[href="https://tools.bivzy.com/password-generator"]')).toBeTruthy();
+    expect(compiled.querySelector('.related-tool-card a[href="https://tools.bivzy.com/qr-code-generator"]')).toBeTruthy();
+    expect(compiled.querySelector('.related-tool-card a[href="https://tools.bivzy.com/unix-timestamp-converter"]')).toBeTruthy();
     expect(compiled.textContent).toContain('Privacy-first browser-based utilities for developers');
     expect(compiled.querySelector('.related-tool-card a[href="/json-formatter"]')).toBeTruthy();
-    expect(compiled.querySelector('.footer-columns a[href="/developer-tools#jwt-decoder"]')).toBeTruthy();
+    expect(compiled.querySelector('.footer-columns a[href="https://tools.bivzy.com/jwt-decoder"]')).toBeTruthy();
     expect(compiled.querySelector('.formatter')).toBeNull();
-    expect(document.title).toBe('Free Online Developer Tools | JWT, GUID & Base64 | Bivzy Format');
+    expect(document.title).toBe('Developer Tools Directory | JSON, SQL & C# | Bivzy Format');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://format.bivzy.com/developer-tools');
   });
 
@@ -286,15 +287,15 @@ describe('App', () => {
     fixture.detectChanges();
 
     const pages = [
-      { path: '/what-is-jwt', heading: 'What Is a JWT (JSON Web Token)?', toolHref: '/developer-tools#jwt-decoder' },
-      { path: '/jwt-decoder', heading: 'JWT Decoder Online', toolHref: '/developer-tools#jwt-decoder' },
-      { path: '/uuid-vs-guid', heading: "UUID vs GUID: What's the Difference?", toolHref: '/developer-tools#guid-generator' },
-      { path: '/guid-generator', heading: 'Online GUID & UUID Generator', toolHref: '/developer-tools#guid-generator' },
-      { path: '/base64-encoder', heading: 'Base64 Encoder & Decoder Online', toolHref: '/developer-tools#base64' },
-      { path: '/password-generator', heading: 'Secure Password Generator', toolHref: '/developer-tools#password-generator' },
-      { path: '/qr-code-generator', heading: 'QR Code Generator Online', toolHref: '/developer-tools#qr-code' },
-      { path: '/unix-timestamp-converter', heading: 'Unix Timestamp Converter', toolHref: '/developer-tools#unix-timestamp' },
-      { path: '/regex-tester', heading: 'Online Regular Expression Tester', toolHref: '/developer-tools#regex-tester' }
+      { path: '/what-is-jwt', heading: 'What Is a JWT (JSON Web Token)?', toolHref: 'https://tools.bivzy.com/jwt-decoder' },
+      { path: '/jwt-decoder', heading: 'JWT Decoder Online', toolHref: 'https://tools.bivzy.com/jwt-decoder' },
+      { path: '/uuid-vs-guid', heading: "UUID vs GUID: What's the Difference?", toolHref: 'https://tools.bivzy.com/guid-generator' },
+      { path: '/guid-generator', heading: 'Online GUID & UUID Generator', toolHref: 'https://tools.bivzy.com/guid-generator' },
+      { path: '/base64-encoder', heading: 'Base64 Encoder & Decoder Online', toolHref: 'https://tools.bivzy.com/base64-encoder' },
+      { path: '/password-generator', heading: 'Secure Password Generator', toolHref: 'https://tools.bivzy.com/password-generator' },
+      { path: '/qr-code-generator', heading: 'QR Code Generator Online', toolHref: 'https://tools.bivzy.com/qr-code-generator' },
+      { path: '/unix-timestamp-converter', heading: 'Unix Timestamp Converter', toolHref: 'https://tools.bivzy.com/unix-timestamp-converter' },
+      { path: '/regex-tester', heading: 'Online Regular Expression Tester', toolHref: 'https://tools.bivzy.com/regex-tester' }
     ];
 
     for (const page of pages) {

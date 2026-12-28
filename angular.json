@@ -21,9 +21,6 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
-              "qrcode",
-              "dijkstrajs",
-              "pngjs",
               "nearley",
               "sql-formatter"
             ],

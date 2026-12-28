@@ -8,6 +8,7 @@ import { SEO_PAGES, SeoRouteData } from './app.routes';
 import { SeoService } from './seo.service';
 import { DeveloperToolsComponent } from './developer-tools.component';
 import { ToolIconComponent, ToolIconName } from './tool-icon.component';
+import type { SqlLanguage } from 'sql-formatter';
 
 @Component({
   selector: 'app-root',
@@ -94,6 +95,13 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
             </div>
 
             <div class="actions toolbar-actions">
+              <label *ngIf="mode === 'sql'" class="sql-dialect">
+                <span>SQL dialect</span>
+                <select [(ngModel)]="sqlDialect" aria-label="SQL dialect">
+                  <option *ngFor="let dialect of sqlDialects" [value]="dialect.value">{{ dialect.label }}</option>
+                </select>
+              </label>
+
               <ng-container *ngIf="mode !== 'csharp'">
                 <button type="button" class="btn-primary" aria-keyshortcuts="Control+Enter" [class.is-loading]="isProcessing" (click)="beautify()" [disabled]="isProcessing || !inputText.trim()">
                   <span *ngIf="isProcessing" class="spinner" aria-hidden="true"></span>
@@ -110,6 +118,8 @@ import { ToolIconComponent, ToolIconName } from './tool-icon.component';
                 <button type="button" class="btn-primary" (click)="convertToCSharp()" [disabled]="isProcessing || !inputText.trim()">Generate C# Classes</button>
               </ng-container>
 
+              <input #fileInput class="visually-hidden" type="file" accept=".json,.sql,.txt" (change)="importFile($event)">
+              <button type="button" class="btn-tertiary" (click)="fileInput.click()" [disabled]="isProcessing">Import File</button>
               <button type="button" class="btn-tertiary" (click)="pasteExample()" [disabled]="isProcessing">Paste Example</button>
               <button type="button" class="btn-danger" aria-keyshortcuts="Escape" (click)="clearAll()" [disabled]="isProcessing || (!inputText && !outputText)">Clear</button>
             </div>
@@ -387,6 +397,28 @@ export class App implements OnInit {
 
   seoData: SeoRouteData = SEO_PAGES.home;
   mode: 'json' | 'sql' | 'csharp' = 'json';
+  sqlDialect: SqlLanguage = 'tsql';
+  readonly sqlDialects: { value: SqlLanguage; label: string }[] = [
+    { value: 'tsql', label: 'T-SQL' },
+    { value: 'postgresql', label: 'PostgreSQL' },
+    { value: 'mysql', label: 'MySQL' },
+    { value: 'sqlite', label: 'SQLite' },
+    { value: 'bigquery', label: 'BigQuery' },
+    { value: 'spark', label: 'Spark SQL' },
+    { value: 'redshift', label: 'Redshift' },
+    { value: 'snowflake', label: 'Snowflake' },
+    { value: 'db2', label: 'DB2' },
+    { value: 'plsql', label: 'PL/SQL' },
+    { value: 'n1ql', label: 'N1QL' },
+    { value: 'hive', label: 'Hive' },
+    { value: 'duckdb', label: 'DuckDB' },
+    { value: 'mariadb', label: 'MariaDB' },
+    { value: 'trino', label: 'Trino' },
+    { value: 'clickhouse', label: 'ClickHouse' },
+    { value: 'singlestoredb', label: 'SingleStore' },
+    { value: 'tidb', label: 'TiDB' },
+    { value: 'db2i', label: 'DB2 i' }
+  ];
   inputText = '';
   outputText = '';
   errorMessage = '';
@@ -528,6 +560,31 @@ export class App implements OnInit {
     this.statusMessage = `${this.mode === 'csharp' ? 'JSON for C#' : this.mode.toUpperCase()} example added.`;
   }
 
+  async importFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      this.errorMessage = 'Choose a file smaller than 10 MB.';
+      input.value = '';
+      return;
+    }
+
+    try {
+      const extension = file.name.split('.').pop()?.toLocaleLowerCase();
+      if (extension === 'sql') this.setMode('sql');
+      else if (extension === 'json') this.setMode('json');
+      const text = await file.text();
+      this.onInputChange(text);
+      this.statusMessage = `Loaded ${file.name}.`;
+    } catch (error) {
+      this.errorMessage = `Could not read the file: ${this.getErrorMessage(error)}`;
+    } finally {
+      input.value = '';
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+
   onInputChange(value: string) {
     this.inputText = value;
     this.outputText = '';
@@ -546,7 +603,7 @@ export class App implements OnInit {
         this.outputText = JSON.stringify(JSON.parse(this.inputText), null, 2);
       } else if (this.mode === 'sql') {
         const { format: formatSql } = await import('sql-formatter');
-        const formatted = formatSql(this.inputText, { language: 'tsql' });
+        const formatted = formatSql(this.inputText, { language: this.sqlDialect });
         this.outputText = formatted.trim() ? formatted : this.inputText.trim();
       }
       this.statusMessage = this.seoData.page === 'validator'

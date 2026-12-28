@@ -2,6 +2,12 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.8.
 
+## Developer tools
+
+The formatter supports JSON, T-SQL, PostgreSQL, MySQL, SQLite, BigQuery,
+Snowflake, and other common SQL dialects. JSON and SQL files can be imported
+directly from the browser; processing remains local to the device.
+
 ## Development server
 
 To start a local development server, run:

@@ -27,6 +27,24 @@ describe('App', () => {
     expect(compiled.querySelector('#input-editor')?.getAttribute('placeholder')).toBe('Paste JSON to format, e.g. {"name": "Ada", "active": true}');
   });
 
+  it('imports a SQL file and uses the selected SQL dialect', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const file = new File(['SELECT * FROM users;'], 'query.sql', { type: 'text/sql' });
+    const input = document.createElement('input');
+    Object.defineProperty(input, 'files', { value: [file] });
+
+    await app.importFile({ target: input } as unknown as Event);
+
+    expect(app.mode).toBe('sql');
+    expect(app.inputText).toBe('SELECT * FROM users;');
+    expect(app.statusMessage).toContain('query.sql');
+
+    app.sqlDialect = 'postgresql';
+    await app.beautify();
+    expect(app.outputText).toContain('SELECT');
+  });
+
   it('should render popular tool cards and the developer tools CTA on the homepage', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
@@ -50,7 +68,8 @@ describe('App', () => {
     expect(compiled.querySelectorAll('.tool-stats article').length).toBe(4);
     expect(compiled.querySelector('.tool-stats')?.textContent).toContain('100%');
     expect(compiled.querySelector('.shortcut-hints')?.textContent).toContain('Ctrl');
-    expect(compiled.querySelector('.toolbar-actions .btn-tertiary')?.textContent).toContain('Paste Example');
+    const tertiaryButtons = Array.from(compiled.querySelectorAll('.toolbar-actions .btn-tertiary'));
+    expect(tertiaryButtons.some(button => button.textContent?.includes('Paste Example'))).toBeTrue();
   });
 
   it('should expose touch-friendly mobile navigation controls', () => {

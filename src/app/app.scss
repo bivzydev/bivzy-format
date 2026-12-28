@@ -1492,6 +1492,50 @@ button:disabled {
   }
 }
 
+@media (max-width: 420px) {
+  .container {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .site-header {
+    margin-right: -10px;
+    margin-left: -10px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .hero-actions button {
+    flex-basis: 100%;
+    min-height: 46px;
+  }
+
+  .feature-badges {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .feature-badges li {
+    justify-content: center;
+  }
+
+  .toolbar-actions {
+    width: 100%;
+  }
+
+  .mode-switch button {
+    min-height: 56px;
+  }
+
+  .editor-card textarea {
+    min-height: 260px;
+  }
+
+  .footer-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -34,7 +34,6 @@
               }
             ],
             "styles": [
-              "../shared/styles/tokens.css",
               "src/styles.scss"
             ],
             "server": "src/main.server.ts",

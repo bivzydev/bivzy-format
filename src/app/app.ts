@@ -61,23 +61,23 @@ export class App implements OnInit {
     { title: 'JSON Formatter', icon: 'json', description: 'Beautify and minify JSON while validating its syntax in your browser.', href: '/json-formatter' },
     { title: 'SQL Formatter', icon: 'sql', description: 'Format SQL queries for clearer reading and easier maintenance.', href: '/sql-formatter' },
     { title: 'JSON Validator', icon: 'json', description: 'Check JSON syntax and get a readable result with the JSON formatter.', href: '/json-validator' },
-    { title: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally while inspecting API authentication tokens.', href: 'https://format.bivzy.com/developer-tools#jwt-decoder' },
-    { title: 'GUID Generator', icon: 'guid', description: 'Generate random GUIDs and UUIDs for .NET, SQL Server and distributed applications.', href: 'https://format.bivzy.com/developer-tools#guid-generator' },
-    { title: 'Base64 Encoder / Decoder', icon: 'base64', description: 'Encode or decode Base64 strings directly in your browser.', href: 'https://format.bivzy.com/developer-tools#base64' },
-    { title: 'Regex Tester', icon: 'regex', description: 'Test regular expressions with clear, live matching results.', href: 'https://format.bivzy.com/developer-tools#regex-tester' }
+    { title: 'JWT Decoder', icon: 'jwt', description: 'Decode JWT headers and payloads locally while inspecting API authentication tokens.', href: 'https://tools.bivzy.com/jwt-decoder' },
+    { title: 'GUID Generator', icon: 'guid', description: 'Generate random GUIDs and UUIDs for .NET, SQL Server and distributed applications.', href: 'https://tools.bivzy.com/guid-generator' },
+    { title: 'Base64 Encoder / Decoder', icon: 'base64', description: 'Encode or decode Base64 strings directly in your browser.', href: 'https://tools.bivzy.com/base64-encoder' },
+    { title: 'Regex Tester', icon: 'regex', description: 'Test regular expressions with clear, live matching results.', href: 'https://tools.bivzy.com/regex-tester' }
   ];
   readonly relatedToolCards = [
     { title: 'JSON Formatter', description: 'Beautify and minify JSON while checking its syntax.', href: '/json-formatter' },
     { title: 'SQL Formatter', description: 'Format SQL queries for clearer reading and maintenance.', href: '/sql-formatter' },
     { title: 'JSON to C# Converter', description: 'Generate C# classes from a JSON sample.', href: '/json-to-csharp' },
     { title: 'JSON Validator', description: 'Validate JSON syntax and review clear error feedback.', href: '/json-validator' },
-    { title: 'JWT Decoder', description: 'Inspect JWT headers and payloads locally.', href: '/developer-tools#jwt-decoder' },
-    { title: 'GUID Generator', description: 'Create cryptographically random version 4 GUIDs.', href: '/developer-tools#guid-generator' },
-    { title: 'Base64 Encoder / Decoder', description: 'Encode or decode text directly in your browser.', href: '/developer-tools#base64' },
-    { title: 'Password Generator', description: 'Generate strong passwords with customizable character sets.', href: '/developer-tools#password-generator' },
-    { title: 'QR Code Generator', description: 'Create QR codes from URLs, text and contact details.', href: '/developer-tools#qr-code' },
-    { title: 'Unix Timestamp Converter', description: 'Convert Unix timestamps to readable dates and back.', href: '/developer-tools#unix-timestamp' },
-    { title: 'Regex Tester', description: 'Test regular expressions and inspect matching results.', href: '/developer-tools#regex-tester' }
+    { title: 'JWT Decoder', description: 'Inspect JWT headers and payloads locally.', href: 'https://tools.bivzy.com/jwt-decoder' },
+    { title: 'GUID Generator', description: 'Create cryptographically random version 4 GUIDs.', href: 'https://tools.bivzy.com/guid-generator' },
+    { title: 'Base64 Encoder / Decoder', description: 'Encode or decode text directly in your browser.', href: 'https://tools.bivzy.com/base64-encoder' },
+    { title: 'Password Generator', description: 'Generate strong passwords with customizable character sets.', href: 'https://tools.bivzy.com/password-generator' },
+    { title: 'QR Code Generator', description: 'Create QR codes from URLs, text and contact details.', href: 'https://tools.bivzy.com/qr-code-generator' },
+    { title: 'Unix Timestamp Converter', description: 'Convert Unix timestamps to readable dates and back.', href: 'https://tools.bivzy.com/unix-timestamp-converter' },
+    { title: 'Regex Tester', description: 'Test regular expressions and inspect matching results.', href: 'https://tools.bivzy.com/regex-tester' }
   ];
   readonly seoGuides = [
     { title: 'What Is a JWT?', description: 'Understand JWT structure, claims and the difference between decoding and verification.', href: '/what-is-jwt' },

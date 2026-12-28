@@ -179,8 +179,8 @@ export const SEO_PAGES = {
     ]
   },
   tools: {
-    title: 'Free Online Developer Tools | JWT, GUID & Base64 | Bivzy Format',
-    description: 'Free online developer tools including JSON Formatter, SQL Formatter, JSON to C# Converter, JWT Decoder, GUID Generator and more. No installation required.',
+    title: 'Developer Tools Directory | JSON, SQL & C# | Bivzy Format',
+    description: 'Use JSON, SQL, and JSON to C# tools in Bivzy Format, or open browser-based developer utilities in Bivzy Tools.',
     h1: 'Free Online Developer Tools',
     mode: 'json',
     page: 'tools',
@@ -222,7 +222,7 @@ export const SEO_PAGES = {
         paragraphs: ["Reading a token does not establish that it is authentic, current or safe to trust. Verification requires checking the signature with the expected key and algorithm, then validating claims such as issuer, audience and expiration according to the application's rules."]
       }
     ],
-    relatedToolHref: '/developer-tools#jwt-decoder',
+    relatedToolHref: 'https://tools.bivzy.com/jwt-decoder',
     relatedLinks: [
       { title: 'JWT Decoder Online', href: '/jwt-decoder' },
       { title: 'Base64 Encoder / Decoder', href: '/base64-encoder' }
@@ -253,7 +253,7 @@ export const SEO_PAGES = {
         paragraphs: ['This tool only decodes the header and payload. It does not verify the signature, validate claims or establish that a token is trustworthy. Treat decoded claims as untrusted input. Do not paste production tokens or credentials into tools unless you are authorized to handle them, even when processing occurs locally.']
       }
     ],
-    relatedToolHref: '/developer-tools#jwt-decoder',
+    relatedToolHref: 'https://tools.bivzy.com/jwt-decoder',
     relatedLinks: [
       { title: 'What Is a JWT?', href: '/what-is-jwt' },
       { title: 'Base64 Encoder / Decoder', href: '/base64-encoder' }
@@ -287,7 +287,7 @@ export const SEO_PAGES = {
         paragraphs: ['Use the identifier type and version supported by the systems you integrate with. In .NET, Guid is the built-in type and is commonly called a GUID; many other platforms and specifications use UUID.']
       }
     ],
-    relatedToolHref: '/developer-tools#guid-generator',
+    relatedToolHref: 'https://tools.bivzy.com/guid-generator',
     relatedLinks: [
       { title: 'Online GUID Generator', href: '/guid-generator' },
       { title: 'JWT Decoder Online', href: '/jwt-decoder' }
@@ -318,7 +318,7 @@ export const SEO_PAGES = {
         paragraphs: ['Version 4 GUIDs are useful when you need random identifiers, but they are not a substitute for authorization checks, sequential database keys or a dedicated secret-management design. Confirm the format and version required by your application before using generated values in production.']
       }
     ],
-    relatedToolHref: '/developer-tools#guid-generator',
+    relatedToolHref: 'https://tools.bivzy.com/guid-generator',
     relatedLinks: [
       { title: 'UUID vs GUID explained', href: '/uuid-vs-guid' },
       { title: 'Password Generator', href: '/password-generator' }
@@ -349,7 +349,7 @@ export const SEO_PAGES = {
         paragraphs: ['Base64 is a binary-to-text encoding, not a way to protect confidential information. Anyone can decode Base64 data. Avoid using it to conceal passwords, access tokens or other secrets.']
       }
     ],
-    relatedToolHref: '/developer-tools#base64',
+    relatedToolHref: 'https://tools.bivzy.com/base64-encoder',
     relatedLinks: [
       { title: 'What Is a JWT?', href: '/what-is-jwt' },
       { title: 'JWT Decoder Online', href: '/jwt-decoder' }
@@ -372,7 +372,7 @@ export const SEO_PAGES = {
     sections: [
       {
         heading: 'Choose a length and character set',
-        paragraphs: ['Set a length between 8 and 128 characters and choose whether to include lowercase letters, uppercase letters, numbers and symbols. Use a password manager to store unique passwords for each account.'],
+        paragraphs: ['Set a length between 8 and 64 characters and choose whether to include lowercase letters, uppercase letters, numbers and symbols. Use a password manager to store unique passwords for each account.'],
         items: ['Choose a password length.', 'Select the character groups to include.', 'Generate the password and save it securely in a password manager.']
       },
       {
@@ -380,13 +380,13 @@ export const SEO_PAGES = {
         paragraphs: ['Use a unique password for every account and prefer longer passwords when a service allows them. Never share passwords in messages or reuse a generated value across important accounts. Consider a passkey or multi-factor authentication where available.']
       }
     ],
-    relatedToolHref: '/developer-tools#password-generator',
+    relatedToolHref: 'https://tools.bivzy.com/password-generator',
     relatedLinks: [
       { title: 'Online GUID Generator', href: '/guid-generator' },
       { title: 'All Developer Tools', href: '/developer-tools' }
     ],
     faqs: [
-      { question: 'How long can a generated password be?', answer: 'You can choose a length from 8 to 128 characters.' },
+      { question: 'How long can a generated password be?', answer: 'You can choose a length from 8 to 64 characters.' },
       { question: 'Is the password sent to a server?', answer: 'No. The password is generated in your browser and is not uploaded.' },
       { question: 'Should I reuse a generated password?', answer: 'No. Use a different password for each account and store them in a trusted password manager.' }
     ]
@@ -411,7 +411,7 @@ export const SEO_PAGES = {
         paragraphs: ['A QR code can direct people to any encoded URL, including an unexpected or unsafe one. Verify the destination yourself and make it clear to others where a code leads, especially when printing or displaying it publicly.']
       }
     ],
-    relatedToolHref: '/developer-tools#qr-code',
+    relatedToolHref: 'https://tools.bivzy.com/qr-code-generator',
     relatedLinks: [
       { title: 'Unix Timestamp Converter', href: '/unix-timestamp-converter' },
       { title: 'All Developer Tools', href: '/developer-tools' }
@@ -446,7 +446,7 @@ export const SEO_PAGES = {
         paragraphs: ["Unix timestamps refer to a moment relative to UTC. The displayed date may be shown in the browser's local time zone, so account for time-zone differences when comparing output with server logs."]
       }
     ],
-    relatedToolHref: '/developer-tools#unix-timestamp',
+    relatedToolHref: 'https://tools.bivzy.com/unix-timestamp-converter',
     relatedLinks: [
       { title: 'QR Code Generator', href: '/qr-code-generator' },
       { title: 'Regex Tester', href: '/regex-tester' }
@@ -477,7 +477,7 @@ export const SEO_PAGES = {
         paragraphs: ['Test both expected and unexpected input, including empty values and boundary cases. A pattern that matches a sample is not by itself proof that it is safe or appropriate for every production input.']
       }
     ],
-    relatedToolHref: '/developer-tools#regex-tester',
+    relatedToolHref: 'https://tools.bivzy.com/regex-tester',
     relatedLinks: [
       { title: 'Unix Timestamp Converter', href: '/unix-timestamp-converter' },
       { title: 'All Developer Tools', href: '/developer-tools' }
